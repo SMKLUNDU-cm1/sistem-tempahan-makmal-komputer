@@ -161,6 +161,13 @@
 
     #calendar { max-height: 550px; }
 
+    .slot-fixed { background-color: #e3f2fd; color: #0d47a1; border-color: #bbdefb; }
+    #alertMessage { white-space: pre-line; }
+    .pre-wrap { white-space: pre-wrap; word-break: break-word; }
+    .ticket-card { border: 1px solid var(--win-glass-border); border-left: 4px solid var(--win-accent); border-radius: 8px; background: #fff; padding: 12px 14px; margin-bottom: 10px; }
+    .ticket-card.admin-msg { border-left-color: #6a1b9a; }
+    .ticket-reply { background: #e8f5e9; border: 1px solid #c8e6c9; border-radius: 6px; padding: 8px 10px; margin-top: 8px; font-size: 0.85rem; }
+
     .modal-content { 
       border-radius: var(--win-radius); 
       border: 1px solid var(--win-glass-border); 
@@ -209,6 +216,7 @@
   </div>
 
   <div class="main-card">
+    <div id="pengumumanBanner"></div>
     <div class="mb-4 text-center text-md-start">
       <ul class="nav nav-pills flex-wrap" id="mainTabs">
         <li class="nav-item">
@@ -219,6 +227,9 @@
         </li>
         <li class="nav-item">
           <button class="nav-link" id="btnTabCalendar" onclick="paparTab('calendar')">📅 Paparan Kalendar</button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link" id="btnTabFeedback" onclick="paparTab('feedback')">💬 Maklum Balas</button>
         </li>
       </ul>
     </div>
@@ -252,6 +263,7 @@
                   <span class="badge slot-free me-1">🟩 Kosong</span>
                   <span class="badge slot-busy me-1">🟥 Ditempah/Disekat</span>
                   <span class="badge slot-pending me-1">🟨 Menunggu Kelulusan</span>
+                  <span class="badge slot-fixed me-1">🟦 Jadual Tetap Guru</span>
                 </div>
               </div>
 
@@ -307,6 +319,7 @@
 
         <div class="col-lg-6">
           <div class="card-custom">
+            <div id="jadualTetapPublik" class="mb-3 p-2 rounded border" style="background:#f4f9ff;"></div>
             <h5 class="fw-bold text-dark mb-3">📋 Tempahan Terkini Makmal</h5>
             <div id="bookedSlotsContainer" style="max-height: 600px; overflow-y: auto;">
               <p class="text-muted small">Memuatkan jadual tempahan...</p>
@@ -339,6 +352,72 @@
       </div>
     </div>
 
+    <!-- 3B. TAB MAKLUM BALAS (PENGGUNA) -->
+    <div id="tabFeedback" class="d-none">
+      <div class="row">
+        <div class="col-lg-6">
+          <div class="card-custom" id="kadFormFeedback">
+            <h5 class="fw-bold text-primary mb-1">💬 Hantar Maklum Balas kepada Admin</h5>
+            <p class="text-muted small mb-3">Laporkan kerosakan, hantar cadangan, buat pertanyaan atau rayuan tempahan. Anda akan menerima <b>ID Tiket</b> melalui emel.</p>
+            <form id="feedbackForm" onsubmit="handleFeedbackSubmit(event)">
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label fw-bold small">Nama</label>
+                  <input type="text" class="form-control" id="fbNama" maxlength="100" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label fw-bold small">Emel</label>
+                  <input type="email" class="form-control" id="fbEmel" maxlength="120" required>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label fw-bold small">Kategori</label>
+                  <select class="form-select" id="fbKategori" required>
+                    <option value="Kerosakan PC / Peralatan">Kerosakan PC / Peralatan</option>
+                    <option value="Cadangan">Cadangan</option>
+                    <option value="Pertanyaan">Pertanyaan</option>
+                    <option value="Rayuan Tempahan Ditolak">Rayuan Tempahan Ditolak</option>
+                    <option value="Lain-lain">Lain-lain</option>
+                  </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label fw-bold small">Makmal (jika berkaitan)</label>
+                  <select class="form-select" id="fbMakmal">
+                    <option value="">-- Tidak berkaitan --</option>
+                    <option value="Makmal Komputer 1">Makmal Komputer 1</option>
+                    <option value="Makmal Komputer 2">Makmal Komputer 2</option>
+                    <option value="Makmal Komputer 3">Makmal Komputer 3</option>
+                  </select>
+                </div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-bold small">Rujukan (pilihan)</label>
+                <input type="text" class="form-control" id="fbRujukan" maxlength="60" placeholder="Cth: ID Tiket MB-0003 atau tarikh tempahan">
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-bold small">Mesej</label>
+                <textarea class="form-control" id="fbMesej" rows="4" maxlength="2000" required placeholder="Nyatakan perkara dengan jelas, cth: PC no. 12 di Makmal 2 tidak boleh dihidupkan."></textarea>
+              </div>
+              <input type="text" id="fbWebsite" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;" aria-hidden="true">
+              <button type="submit" class="btn btn-primary w-100 py-2 fw-bold" id="fbSubmitBtn">Hantar Maklum Balas</button>
+            </form>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="card-custom">
+            <h5 class="fw-bold text-dark mb-1">📬 Semak Balasan & Mesej Admin</h5>
+            <p class="text-muted small mb-3">Masukkan emel yang anda gunakan untuk melihat tiket, balasan dan mesej daripada Admin.</p>
+            <div class="input-group mb-3">
+              <input type="email" id="fbCariEmel" class="form-control" placeholder="emel@contoh.com" onkeydown="if(event.key==='Enter') semakMaklumBalasUser()">
+              <button class="btn btn-primary fw-bold px-4" onclick="semakMaklumBalasUser()">Semak</button>
+            </div>
+            <div id="fbHasil"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- 4. PORTAL ADMIN ICT -->
     <div id="tabAdmin" class="d-none">
       <div class="alert alert-primary d-flex justify-content-between align-items-center mb-4 rounded-3 shadow-sm">
@@ -362,6 +441,12 @@
           </li>
           <li class="nav-item">
             <button class="nav-link" id="btnAdminTabLaporan" onclick="paparAdminTab('laporan')">📊 Penjanaan Laporan</button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link" id="btnAdminTabJadual" onclick="paparAdminTab('jadual')">📆 Jadual Tetap</button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link" id="btnAdminTabFeedback" onclick="paparAdminTab('feedback')">💬 Maklum Balas <span id="badgeFb" class="badge bg-danger d-none">0</span></button>
           </li>
         </ul>
       </div>
@@ -444,7 +529,8 @@
 
       <div id="adminTabSekat" class="d-none">
         <div class="card-custom border-top border-4 border-warning mb-3 mx-auto" style="max-width: 600px;">
-          <h5 class="fw-bold text-dark mb-3">⛔ Sekat Slot Masa (Admin Block)</h5>
+          <h5 class="fw-bold text-dark mb-2">⛔ Sekat Slot Masa (Sekali / Khas)</h5>
+          <div class="alert alert-info small py-2">Untuk kelas guru yang berulang setiap minggu, gunakan tab <b>📆 Jadual Tetap</b> (tidak perlu sekat berulang kali dan mudah ditukar).</div>
           <form id="blockForm" onsubmit="handleBlockSubmit(event)">
             <div class="mb-2">
               <label class="form-label small fw-bold">Tarikh Mula Sekatan</label>
@@ -518,6 +604,143 @@
           </div>
           <button class="btn btn-secondary btn-sm w-100 fw-bold mt-2" onclick="simpanProfilAdmin()">Simpan Tetapan Admin</button>
           <div id="msgTetapanAdmin" class="small mt-2 text-center text-success fw-bold"></div>
+        </div>
+      </div>
+
+      <!-- ADMIN: JADUAL TETAP GURU -->
+      <div id="adminTabJadual" class="d-none">
+        <div class="alert alert-info small">
+          <b>📆 Jadual Tetap Guru</b> — slot di bawah disekat <b>setiap minggu secara automatik</b> tanpa menulis tempahan berulang. Jika jadual guru bertukar, tekan <b>🔄 Tukar</b> (versi lama dikekalkan sehingga sehari sebelum tarikh berkuat kuasa). Untuk cuti atau minggu tertentu sahaja, guna <b>Pengecualian</b>.
+        </div>
+
+        <div class="card-custom border-top border-4 border-primary">
+          <h5 class="fw-bold text-primary mb-3">➕ Tambah Jadual Tetap</h5>
+          <form id="jadualForm" onsubmit="handleTambahJadual(event)">
+            <div class="row g-2">
+              <div class="col-md-4"><label class="form-label small fw-bold">Nama Guru</label><input id="jfGuru" class="form-control form-control-sm" maxlength="100" required></div>
+              <div class="col-md-4"><label class="form-label small fw-bold">Emel Guru (pilihan)</label><input id="jfEmel" type="email" class="form-control form-control-sm"></div>
+              <div class="col-md-4"><label class="form-label small fw-bold">Kelas / Subjek</label><input id="jfKelas" class="form-control form-control-sm" maxlength="100" placeholder="Cth: 4 Sains - ASK" required></div>
+              <div class="col-md-3"><label class="form-label small fw-bold">Makmal</label>
+                <select id="jfMakmal" class="form-select form-select-sm"><option value="Makmal Komputer 1">Makmal Komputer 1</option><option value="Makmal Komputer 2">Makmal Komputer 2</option><option value="Makmal Komputer 3">Makmal Komputer 3</option></select></div>
+              <div class="col-md-3"><label class="form-label small fw-bold">Hari</label>
+                <select id="jfHari" class="form-select form-select-sm"><option>Isnin</option><option>Selasa</option><option>Rabu</option><option>Khamis</option><option>Jumaat</option><option>Sabtu</option><option>Ahad</option></select></div>
+              <div class="col-md-3"><label class="form-label small fw-bold">Jam Mula</label><input id="jfMula" type="time" min="07:00" max="17:00" class="form-control form-control-sm" required></div>
+              <div class="col-md-3"><label class="form-label small fw-bold">Jam Tamat</label><input id="jfTamat" type="time" min="07:00" max="17:00" class="form-control form-control-sm" required></div>
+              <div class="col-md-6"><label class="form-label small fw-bold">Berkuat Kuasa Dari</label><input id="jfDari" type="date" class="form-control form-control-sm" required></div>
+              <div class="col-md-6"><label class="form-label small fw-bold">Sehingga (kosong = tiada tarikh akhir)</label><input id="jfHingga" type="date" class="form-control form-control-sm"></div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm w-100 fw-bold mt-3">➕ Tambah Jadual</button>
+          </form>
+        </div>
+
+        <div class="card-custom">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <h5 class="fw-bold text-dark mb-0">📋 Senarai Jadual Tetap</h5>
+            <button class="btn btn-sm btn-outline-primary fw-bold" onclick="loadJadualAdmin()">🔄 Muat Semula</button>
+          </div>
+          <div class="row g-2 mb-3 bg-light p-2 rounded border">
+            <div class="col-md-4"><select id="jfFilterMakmal" class="form-select form-select-sm" onchange="renderJadualAdmin()"><option value="">-- Semua Makmal --</option><option value="Makmal Komputer 1">Makmal Komputer 1</option><option value="Makmal Komputer 2">Makmal Komputer 2</option><option value="Makmal Komputer 3">Makmal Komputer 3</option></select></div>
+            <div class="col-md-5"><input id="jfCari" class="form-control form-control-sm" placeholder="Cari guru / kelas..." oninput="renderJadualAdmin()"></div>
+            <div class="col-md-3 d-flex align-items-center"><div class="form-check"><input class="form-check-input" type="checkbox" id="jfAktifSahaja" checked onchange="renderJadualAdmin()"><label class="form-check-label small fw-bold" for="jfAktifSahaja">Aktif / akan datang sahaja</label></div></div>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle" style="font-size:0.8rem;">
+              <thead class="table-dark"><tr><th>Makmal</th><th>Hari & Masa</th><th>Guru & Kelas</th><th>Berkuat Kuasa</th><th>Status</th><th class="text-center">Tindakan</th></tr></thead>
+              <tbody id="jadualAdminBody"><tr><td colspan="6" class="text-center py-3">Memuatkan...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card-custom border-top border-4 border-warning" id="formPengecualianCard">
+          <h5 class="fw-bold text-dark mb-1">🕊️ Pengecualian (Cuti, Guru Tidak Hadir, Slot Dilepaskan)</h5>
+          <p class="text-muted small">Slot terbabit dibuka untuk tempahan pada tarikh yang dipilih sahaja. Tiada jadual dipadam. Untuk cuti penggal, isi julat tarikh dan pilih <b>Semua Jadual</b>.</p>
+          <form id="formPengecualian" onsubmit="handleTambahPengecualian(event)">
+            <div class="row g-2">
+              <div class="col-md-3"><label class="form-label small fw-bold">Tarikh Mula</label><input id="pcMula" type="date" class="form-control form-control-sm" required></div>
+              <div class="col-md-3"><label class="form-label small fw-bold">Tarikh Tamat (pilihan)</label><input id="pcTamat" type="date" class="form-control form-control-sm"></div>
+              <div class="col-md-3"><label class="form-label small fw-bold">Makmal</label>
+                <select id="pcMakmal" class="form-select form-select-sm"><option value="SEMUA">Semua Makmal</option><option value="Makmal Komputer 1">Makmal Komputer 1</option><option value="Makmal Komputer 2">Makmal Komputer 2</option><option value="Makmal Komputer 3">Makmal Komputer 3</option></select></div>
+              <div class="col-md-3"><label class="form-label small fw-bold">Jadual</label><select id="pcJadual" class="form-select form-select-sm"><option value="SEMUA">Semua Jadual</option></select></div>
+              <div class="col-12"><label class="form-label small fw-bold">Sebab</label><input id="pcSebab" class="form-control form-control-sm" maxlength="150" placeholder="Cth: Cuti Penggal 3 / En. Ali berkursus" required></div>
+            </div>
+            <button type="submit" class="btn btn-warning btn-sm w-100 fw-bold mt-3">Tambah Pengecualian</button>
+          </form>
+          <div class="table-responsive mt-3">
+            <table class="table table-bordered align-middle" style="font-size:0.8rem;">
+              <thead class="table-light"><tr><th>Tarikh</th><th>Makmal</th><th>Jadual</th><th>Sebab</th><th class="text-center">Tindakan</th></tr></thead>
+              <tbody id="pengecualianAdminBody"><tr><td colspan="5" class="text-center text-muted">Tiada pengecualian.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card-custom border-top border-4 border-success">
+          <h5 class="fw-bold text-dark mb-1">📥 Import Jadual Pukal</h5>
+          <p class="text-muted small mb-2">Tampal data dari Excel/Google Sheets (lajur dipisahkan tab) atau CSV (dipisahkan koma). Susunan lajur:<br>
+            <code>Guru, Emel (boleh kosong), Makmal (1/2/3), Hari, Jam Mula, Jam Tamat, Kelas/Subjek</code><br>
+            Contoh: <code>En. Ali, , 1, Isnin, 08:00, 09:00, 4 Sains ASK</code></p>
+          <textarea id="impTeks" class="form-control form-control-sm mb-2" rows="5" placeholder="Tampal jadual di sini..."></textarea>
+          <div class="row g-2 mb-2">
+            <div class="col-md-6"><label class="form-label small fw-bold">Berkuat Kuasa Dari</label><input id="impDari" type="date" class="form-control form-control-sm"></div>
+            <div class="col-md-6"><label class="form-label small fw-bold">Sehingga (pilihan)</label><input id="impHingga" type="date" class="form-control form-control-sm"></div>
+          </div>
+          <button class="btn btn-success btn-sm w-100 fw-bold" onclick="handleImportJadual()">Import Jadual</button>
+        </div>
+      </div>
+
+      <!-- ADMIN: MAKLUM BALAS & PENGUMUMAN -->
+      <div id="adminTabFeedback" class="d-none">
+        <div class="card-custom border-top border-4 border-primary">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <h5 class="fw-bold text-primary mb-0">📨 Tiket Maklum Balas</h5>
+            <div class="d-flex gap-2">
+              <select id="fbaFilter" class="form-select form-select-sm" onchange="renderFeedbackAdmin()">
+                <option value="">-- Semua Status --</option><option value="Baru">Baru</option><option value="Dibaca">Dibaca</option><option value="Selesai">Selesai</option><option value="Dihantar">Mesej Admin (Dihantar)</option>
+              </select>
+              <button class="btn btn-sm btn-outline-primary fw-bold" onclick="loadFeedbackAdmin()">🔄</button>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-bordered align-middle" style="font-size:0.8rem;">
+              <thead class="table-dark"><tr><th>Tiket</th><th>Pengirim</th><th>Kategori</th><th>Mesej & Balasan</th><th>Status</th><th class="text-center">Tindakan</th></tr></thead>
+              <tbody id="fbaBody"><tr><td colspan="6" class="text-center py-3">Memuatkan...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-lg-6">
+            <div class="card-custom border-top border-4 border-info">
+              <h5 class="fw-bold text-dark mb-1">✉️ Hantar Mesej Terus kepada Pemohon</h5>
+              <p class="text-muted small">Mesej direkodkan sebagai tiket dan dihantar ke emel penerima.</p>
+              <form id="mesejAdminForm" onsubmit="handleMesejAdmin(event)">
+                <input id="mmEmel" type="email" list="senaraiEmelPemohon" class="form-control form-control-sm mb-2" placeholder="Emel penerima" required onchange="autoNamaPemohon()">
+                <datalist id="senaraiEmelPemohon"></datalist>
+                <input id="mmNama" class="form-control form-control-sm mb-2" placeholder="Nama penerima" maxlength="100" required>
+                <select id="mmKategori" class="form-select form-select-sm mb-2">
+                  <option>Makluman Admin</option><option>Peringatan</option><option>Pertanyaan kepada Pemohon</option><option>Lain-lain</option>
+                </select>
+                <input id="mmRujukan" class="form-control form-control-sm mb-2" maxlength="60" placeholder="Rujukan (pilihan)">
+                <textarea id="mmMesej" class="form-control form-control-sm mb-2" rows="4" maxlength="2000" placeholder="Cth: Sila kosongkan fail murid sebelum tamat sesi." required></textarea>
+                <button class="btn btn-info btn-sm w-100 fw-bold text-white">Hantar Mesej</button>
+              </form>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="card-custom border-top border-4 border-danger">
+              <h5 class="fw-bold text-dark mb-1">📢 Pengumuman Halaman Utama</h5>
+              <p class="text-muted small">Dipaparkan kepada semua pengguna dalam tempoh yang ditetapkan.</p>
+              <form id="pengumumanForm" onsubmit="handleTambahPengumuman(event)">
+                <textarea id="pmMesej" class="form-control form-control-sm mb-2" rows="2" maxlength="500" placeholder="Cth: Makmal Komputer 2 ditutup 10-12 Dis untuk penyelenggaraan." required></textarea>
+                <div class="row g-2 mb-2">
+                  <div class="col-4"><select id="pmJenis" class="form-select form-select-sm"><option value="info">Info</option><option value="amaran">Amaran</option><option value="penting">Penting</option></select></div>
+                  <div class="col-4"><input id="pmMula" type="date" class="form-control form-control-sm" title="Mula (kosong = hari ini)"></div>
+                  <div class="col-4"><input id="pmTamat" type="date" class="form-control form-control-sm" title="Tamat (kosong = tiada)"></div>
+                </div>
+                <button class="btn btn-danger btn-sm w-100 fw-bold">Terbitkan Pengumuman</button>
+              </form>
+              <div id="pmBody" class="mt-3"></div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -825,6 +1048,81 @@
   </div>
 </div>
 
+<!-- MODAL: SUNTING / TUKAR JADUAL TETAP -->
+<div class="modal fade" id="modalJadual" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content p-3">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold" id="ejTajuk">✏️ Sunting Jadual Tetap</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="ejId">
+        <div class="row g-2">
+          <div class="col-6"><label class="form-label small fw-bold">Guru</label><input id="ejGuru" class="form-control form-control-sm"></div>
+          <div class="col-6"><label class="form-label small fw-bold">Emel</label><input id="ejEmel" type="email" class="form-control form-control-sm"></div>
+          <div class="col-12"><label class="form-label small fw-bold">Kelas / Subjek</label><input id="ejKelas" class="form-control form-control-sm"></div>
+          <div class="col-6"><label class="form-label small fw-bold">Makmal</label>
+            <select id="ejMakmal" class="form-select form-select-sm"><option value="Makmal Komputer 1">Makmal Komputer 1</option><option value="Makmal Komputer 2">Makmal Komputer 2</option><option value="Makmal Komputer 3">Makmal Komputer 3</option></select></div>
+          <div class="col-6"><label class="form-label small fw-bold">Hari</label>
+            <select id="ejHari" class="form-select form-select-sm"><option>Isnin</option><option>Selasa</option><option>Rabu</option><option>Khamis</option><option>Jumaat</option><option>Sabtu</option><option>Ahad</option></select></div>
+          <div class="col-6"><label class="form-label small fw-bold">Jam Mula</label><input id="ejMula" type="time" min="07:00" max="17:00" class="form-control form-control-sm"></div>
+          <div class="col-6"><label class="form-label small fw-bold">Jam Tamat</label><input id="ejTamat" type="time" min="07:00" max="17:00" class="form-control form-control-sm"></div>
+          <div class="col-6"><label class="form-label small fw-bold">Berkuat Kuasa Dari</label><input id="ejDari" type="date" class="form-control form-control-sm"></div>
+          <div class="col-6"><label class="form-label small fw-bold">Sehingga</label><input id="ejHingga" type="date" class="form-control form-control-sm"></div>
+        </div>
+        <div class="form-check mt-3">
+          <input class="form-check-input" type="checkbox" id="ejVersi" onchange="toggleVersiBaru()">
+          <label class="form-check-label small fw-bold" for="ejVersi">Ini perubahan jadual (simpan versi lama, mulakan versi baharu)</label>
+        </div>
+        <div id="ejBerkuatWrap" class="mt-2 d-none">
+          <label class="form-label small fw-bold">Versi baharu berkuat kuasa mulai</label>
+          <input id="ejBerkuat" type="date" class="form-control form-control-sm">
+          <div class="text-muted" style="font-size:.72rem;">Versi lama ditamatkan sehari sebelum tarikh ini. Isi nilai baharu (hari/masa/makmal) di atas.</div>
+        </div>
+        <button class="btn btn-primary w-100 fw-bold mt-3" onclick="simpanModalJadual()">Simpan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: TAMATKAN JADUAL -->
+<div class="modal fade" id="modalTamatJadual" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content p-3">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold">⏹ Tamatkan Jadual Tetap</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="tjId">
+        <p class="small text-muted" id="tjInfo"></p>
+        <label class="form-label small fw-bold">Slot disekat sehingga (dan termasuk) tarikh:</label>
+        <input id="tjTarikh" type="date" class="form-control mb-3">
+        <button class="btn btn-warning w-100 fw-bold" onclick="simpanTamatJadual()">Tamatkan Jadual</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: BALAS TIKET -->
+<div class="modal fade" id="modalBalas" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content p-3">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold">📩 Balas Maklum Balas</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="balasId">
+        <div id="balasInfo" class="small p-2 bg-light border rounded mb-3 pre-wrap"></div>
+        <textarea id="balasMesej" class="form-control mb-3" rows="4" maxlength="2000" placeholder="Tulis balasan kepada pengguna..."></textarea>
+        <button class="btn btn-primary w-100 fw-bold" onclick="hantarBalasan()">Hantar Balasan & Emel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
 // ==========================================
@@ -837,9 +1135,17 @@ async function callApi(action, data = {}) {
   try {
     const response = await fetch(GAS_WEB_APP_URL, {
       method: "POST",
-      body: JSON.stringify({ action: action, data: data })
+      body: JSON.stringify({ action: action, data: data, token: adminToken })
     });
-    return await response.json();
+    const json = await response.json();
+    if (json && !Array.isArray(json) && typeof json === 'object' && json.error) {
+      if (json.error === 'SESI_TAMAT') {
+        sesiAdminTamat();
+        return "RALAT: Sesi Admin telah tamat. Sila log masuk semula.";
+      }
+      return "RALAT: " + json.error;
+    }
+    return json;
   } catch (err) {
     console.error("API Error:", err);
     return "RALAT: Gagal berhubung dengan pelayan (Server Error).";
@@ -848,6 +1154,11 @@ async function callApi(action, data = {}) {
 
 let allBookings = [];
 let isAdminLoggedIn = false;
+let adminToken = '';
+const HARI_LIST = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
+const MAKMAL_LIST = ['Makmal Komputer 1', 'Makmal Komputer 2', 'Makmal Komputer 3'];
+let jadualTetap = [], pengecualian = [], pengumuman = [];
+let adminJadual = [], adminPeng = [], adminFeedback = [], adminPengumuman = [];
 let isPengetuaLoggedIn = false;
 let calendarInstance = null;
 let currentPengetuaData = { nama: 'Pengetua SMK Lundu', jawatan: 'Pengetua' };
@@ -922,10 +1233,18 @@ function paparTab(tabName) {
   document.getElementById('tabCalendar').classList.add('d-none');
   document.getElementById('tabAdmin').classList.add('d-none');
   document.getElementById('tabPengetua').classList.add('d-none');
+  document.getElementById('tabFeedback').classList.add('d-none');
 
   document.getElementById('btnTabForm').classList.remove('active');
   document.getElementById('btnTabSemak').classList.remove('active');
   document.getElementById('btnTabCalendar').classList.remove('active');
+  document.getElementById('btnTabFeedback').classList.remove('active');
+
+  if (tabName === 'feedback') {
+    document.getElementById('tabFeedback').classList.remove('d-none');
+    document.getElementById('btnTabFeedback').classList.add('active');
+    return;
+  }
 
   if (tabName === 'form') {
     document.getElementById('tabForm').classList.remove('d-none');
@@ -950,6 +1269,18 @@ function paparAdminTab(tabName) {
   document.getElementById('adminTabNotifikasi').classList.add('d-none');
   document.getElementById('adminTabProfil').classList.add('d-none');
   document.getElementById('adminTabLaporan').classList.add('d-none');
+  document.getElementById('adminTabJadual').classList.add('d-none');
+  document.getElementById('adminTabFeedback').classList.add('d-none');
+  document.getElementById('btnAdminTabJadual').classList.remove('active');
+  document.getElementById('btnAdminTabFeedback').classList.remove('active');
+
+  if (tabName === 'jadual') {
+    document.getElementById('adminTabJadual').classList.remove('d-none');
+    document.getElementById('btnAdminTabJadual').classList.add('active');
+  } else if (tabName === 'feedback') {
+    document.getElementById('adminTabFeedback').classList.remove('d-none');
+    document.getElementById('btnAdminTabFeedback').classList.add('active');
+  }
 
   document.getElementById('btnAdminTabPengurusan').classList.remove('active');
   document.getElementById('btnAdminTabSekat').classList.remove('active');
@@ -1002,11 +1333,15 @@ function prosesLoginAdmin() {
   callApi('sahkanLoginAdmin', { pass: pass }).then(function(res) {
     if (res.success) {
       isAdminLoggedIn = true;
+      adminToken = res.token || '';
       bootstrap.Modal.getInstance(document.getElementById('modalLoginAdmin')).hide();
       paparTab('admin');
       paparAdminTab('pengurusan');
       loadAdminList();
       muatTetapanAdminUI();
+      loadJadualAdmin();
+      loadFeedbackAdmin();
+      loadPengumumanAdmin();
       renderAdminDashboard();
     } else { msg.innerText = res.message; }
   });
@@ -1014,6 +1349,8 @@ function prosesLoginAdmin() {
 
 function logKeluarAdmin() { 
   isAdminLoggedIn = false; 
+  callApi('logoutAdmin', { token: adminToken });
+  adminToken = '';
   showNotification("Log Keluar", "Anda telah berjaya log keluar dari Portal Admin.", "info");
   paparTab('form'); 
 }
@@ -1045,9 +1382,14 @@ function logKeluarPengetua() {
 }
 
 function fetchData() {
-  callApi('getBookings').then(function(data) {
-    if (Array.isArray(data)) {
+  callApi('getDataAwam').then(function(res) {
+    if (res && Array.isArray(res.bookings)) {
+      let data = res.bookings;
+      jadualTetap = Array.isArray(res.jadual) ? res.jadual : [];
+      pengecualian = Array.isArray(res.pengecualian) ? res.pengecualian : [];
+      pengumuman = Array.isArray(res.pengumuman) ? res.pengumuman : [];
       allBookings = data;
+      renderPengumuman();
       renderAllBookings();
       updateGridAndAvailability();
       if(isAdminLoggedIn) renderAdminDashboard();
@@ -1108,6 +1450,12 @@ function updateGridAndAvailability() {
 
     if (tarikh) {
       let slotMins = timeToMins(jam);
+      let tetapSlot = blokTetapPada(tarikh, makmal).filter(b => slotMins >= timeToMins(b.jamMula) && slotMins < timeToMins(b.jamTamat))[0];
+      if (tetapSlot) {
+        box.className = 'time-slot-box slot-fixed';
+        box.innerHTML = `${jam}<br>🔒`;
+        box.title = `Jadual tetap: ${tetapSlot.guru} (${tetapSlot.kelas})`;
+      }
       for (let i = 1; i < allBookings.length; i++) {
         let row = allBookings[i];
         if (row[0] === tarikh && row[1] === makmal) {
@@ -1129,6 +1477,7 @@ function updateGridAndAvailability() {
     }
     gridDiv.appendChild(box);
   });
+  renderJadualPublik();
   checkAvailability();
 }
 
@@ -1145,11 +1494,20 @@ function checkAvailability() {
   let conflicts = [];
   let newStart = timeToMins(jamMula);
   let newEnd = timeToMins(jamTamat);
+  let clashTetap = null;
+
+  blokTetapPada(tarikh, makmal).forEach(b => {
+    conflicts.push(`<li>🔒 <b>${esc(b.jamMula)} - ${esc(b.jamTamat)}</b>: Jadual tetap ${esc(b.guru)} (${esc(b.kelas)})</li>`);
+    if (jamMula && jamTamat && newStart < timeToMins(b.jamTamat) && newEnd > timeToMins(b.jamMula)) {
+      isClash = true;
+      clashTetap = b;
+    }
+  });
 
   for (let i = 1; i < allBookings.length; i++) {
     let row = allBookings[i];
     if (row[0] === tarikh && row[1] === makmal && row[10] === 'Approved') {
-      conflicts.push(`<li><b>${row[5]} - ${row[6]}</b>: ${row[8]} (${row[2]})</li>`);
+      conflicts.push(`<li><b>${esc(row[5])} - ${esc(row[6])}</b>: ${esc(row[8])} (${esc(row[2])})</li>`);
       if (jamMula && jamTamat) {
         let existStart = timeToMins(row[5]);
         let existEnd = timeToMins(row[6]);
@@ -1160,11 +1518,13 @@ function checkAvailability() {
 
   if (isClash) {
     statusDiv.className = "p-2 bg-danger text-white rounded small";
-    statusDiv.innerHTML = `<strong>❌ MASA BERTINDIH (CLASH):</strong> Masa ini telah ditempah! Sila ubah masa.`;
+    statusDiv.innerHTML = clashTetap
+      ? `<strong>❌ MASA DISEKAT:</strong> Bertindih dengan jadual tetap ${esc(clashTetap.guru)} (${esc(clashTetap.kelas)}) pada ${esc(clashTetap.jamMula)} - ${esc(clashTetap.jamTamat)}. Sila ubah masa.`
+      : `<strong>❌ MASA BERTINDIH (CLASH):</strong> Masa ini telah ditempah! Sila ubah masa.`;
     submitBtn.disabled = true;
   } else if (conflicts.length > 0) {
     statusDiv.className = "p-2 bg-warning-subtle border border-warning rounded text-dark small";
-    statusDiv.innerHTML = `<strong>⚠️ Slot LULUS pada tarikh ini:</strong><ul class="mb-0 ps-3">${conflicts.join('')}</ul>`;
+    statusDiv.innerHTML = `<strong>⚠️ Slot DISEKAT / LULUS pada tarikh ini:</strong><ul class="mb-0 ps-3">${conflicts.join('')}</ul>`;
     submitBtn.disabled = false;
   } else {
     statusDiv.className = "p-2 bg-success-subtle border border-success rounded text-success small";
@@ -1212,11 +1572,11 @@ function renderAllBookings() {
     div.className = `border rounded-3 p-3 mb-2 bg-light shadow-sm`;
     div.innerHTML = `
       <div class="d-flex justify-content-between align-items-center mb-1">
-        <strong class="text-primary">📍 ${row[1]}</strong>
-        <span class="badge ${cardClass} px-2 py-1 rounded-pill">${isBlocked ? 'Disekat (Kelas ICT)' : status}</span>
+        <strong class="text-primary">📍 ${esc(row[1])}</strong>
+        <span class="badge ${cardClass} px-2 py-1 rounded-pill">${isBlocked ? 'Disekat (Kelas ICT)' : esc(status)}</span>
       </div>
-      <div class="small"><b>📅 ${row[0]}</b> | 🕒 ${row[5]} - ${row[6]} (${row[7]})</div>
-      <div class="small text-truncate mt-1">👤 ${row[2]} (${row[4]||'-'}) - <i>${row[8]}</i></div>
+      <div class="small"><b>📅 ${esc(row[0])}</b> | 🕒 ${esc(row[5])} - ${esc(row[6])} (${esc(row[7])})</div>
+      <div class="small text-truncate mt-1">👤 ${esc(row[2])} (${esc(row[4]||'-')}) - <i>${esc(row[8])}</i></div>
     `;
     container.appendChild(div);
   }
@@ -1630,9 +1990,556 @@ function renderCalendar() {
       center: 'title',
       right: 'dayGridMonth,timeGridWeek'
     },
-    events: events
+    events: function(info, success) {
+      // Jadual tetap dikira untuk setiap hari dalam julat yang dipaparkan (tiada baris disimpan)
+      let tetapEvents = [];
+      let d = new Date(info.start.getFullYear(), info.start.getMonth(), info.start.getDate());
+      while (d < info.end) {
+        let ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        MAKMAL_LIST.forEach(mk => {
+          blokTetapPada(ds, mk).forEach(b => {
+            tetapEvents.push({
+              title: `🔒 ${mk.replace('Makmal Komputer ', 'MK')} ${b.guru} (${b.kelas})`,
+              start: `${ds}T${b.jamMula}:00`,
+              end: `${ds}T${b.jamTamat}:00`,
+              backgroundColor: '#1565c0',
+              borderColor: '#1565c0'
+            });
+          });
+        });
+        d.setDate(d.getDate() + 1);
+      }
+      success(events.concat(tetapEvents));
+    }
   });
   calendarInstance.render();
+}
+
+// ==========================================================
+// FASA 1 & 2 : JADUAL TETAP + MAKLUM BALAS (UI)
+// ==========================================================
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+function hariIniStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function hariDariStr(t) {
+  const p = t.split('-');
+  return HARI_LIST[new Date(+p[0], +p[1] - 1, +p[2]).getDay()];
+}
+
+function notif(title, res) {
+  const s = String(res);
+  const type = s.includes('RALAT') ? 'danger' : (s.includes('⚠️') ? 'warning' : 'success');
+  showNotification(title, s, type);
+}
+
+function sesiAdminTamat() {
+  if (!isAdminLoggedIn) return;
+  isAdminLoggedIn = false;
+  adminToken = '';
+  paparTab('form');
+  showNotification('Sesi Tamat', 'Sesi Admin telah tamat. Sila log masuk semula.', 'warning');
+}
+
+// Senarai blok jadual tetap yang berkuat kuasa (selepas ditolak pengecualian)
+function blokTetapPada(tarikh, makmal) {
+  if (!tarikh) return [];
+  const hari = hariDariStr(tarikh);
+  return jadualTetap.filter(j => {
+    if (j.aktif === 'Tidak') return false;
+    if (j.hari !== hari || j.makmal !== makmal) return false;
+    if (j.dari && tarikh < j.dari) return false;
+    if (j.hingga && tarikh > j.hingga) return false;
+    return !pengecualian.some(p => tarikh >= p.mula && tarikh <= p.tamat &&
+      (p.makmal === 'SEMUA' || p.makmal === makmal) &&
+      (p.idJadual === 'SEMUA' || p.idJadual === j.id));
+  });
+}
+
+function renderPengumuman() {
+  const el = document.getElementById('pengumumanBanner');
+  if (!el) return;
+  const kelas = { info: 'alert-info', amaran: 'alert-warning', penting: 'alert-danger' };
+  const ikon = { info: 'ℹ️', amaran: '⚠️', penting: '📢' };
+  el.innerHTML = pengumuman.map(p =>
+    `<div class="alert ${kelas[p.jenis] || 'alert-info'} py-2 small mb-2"><b>${ikon[p.jenis] || 'ℹ️'}</b> ${esc(p.mesej)}</div>`
+  ).join('');
+}
+
+// Ringkasan jadual tetap untuk makmal + hari yang dipilih (paparan awam)
+function renderJadualPublik() {
+  const el = document.getElementById('jadualTetapPublik');
+  if (!el) return;
+  const tarikh = document.getElementById('tarikh').value;
+  const makmal = document.getElementById('makmal').value;
+  if (!tarikh) {
+    el.innerHTML = '<span class="small text-muted">🟦 Pilih tarikh untuk melihat jadual tetap guru pada hari tersebut.</span>';
+    return;
+  }
+  const hari = hariDariStr(tarikh);
+  const aktif = blokTetapPada(tarikh, makmal).sort((a, b) => timeToMins(a.jamMula) - timeToMins(b.jamMula));
+  const cuti = pengecualian.filter(p => tarikh >= p.mula && tarikh <= p.tamat && (p.makmal === 'SEMUA' || p.makmal === makmal));
+  let html = `<div class="small fw-bold text-primary mb-1">🟦 Jadual Tetap ${esc(makmal)} - ${hari}, ${esc(tarikh)}</div>`;
+  if (aktif.length) {
+    html += '<ul class="small mb-0 ps-3">' + aktif.map(b =>
+      `<li><b>${esc(b.jamMula)} - ${esc(b.jamTamat)}</b>: ${esc(b.guru)} (${esc(b.kelas)})</li>`).join('') + '</ul>';
+  } else {
+    html += '<div class="small text-muted">Tiada kelas tetap pada hari ini.</div>';
+  }
+  if (cuti.length) {
+    html += `<div class="small text-success mt-1">🕊️ Pengecualian: ${cuti.map(c => esc(c.sebab)).join('; ')}</div>`;
+  }
+  el.innerHTML = html;
+}
+
+// ---------------- ADMIN: JADUAL TETAP ----------------
+function loadJadualAdmin() {
+  Promise.all([callApi('adminGetJadualTetap'), callApi('getPengecualian')]).then(function(r) {
+    adminJadual = Array.isArray(r[0]) ? r[0] : [];
+    adminPeng = Array.isArray(r[1]) ? r[1] : [];
+    renderJadualAdmin();
+    renderPengecualianAdmin();
+  });
+}
+
+function statusJadual(j) {
+  const h = hariIniStr();
+  if (j.aktif === 'Tidak') return '<span class="badge bg-secondary">Dinyahaktif</span>';
+  if (j.hingga && j.hingga < h) return '<span class="badge bg-dark">Tamat</span>';
+  if (j.dari > h) return '<span class="badge bg-info text-dark">Akan datang</span>';
+  return '<span class="badge bg-success">Aktif</span>';
+}
+
+function renderJadualAdmin() {
+  const tbody = document.getElementById('jadualAdminBody');
+  if (!tbody) return;
+  const fm = document.getElementById('jfFilterMakmal').value;
+  const q = document.getElementById('jfCari').value.toLowerCase().trim();
+  const aktifSahaja = document.getElementById('jfAktifSahaja').checked;
+  const h = hariIniStr();
+  const urutHari = { Isnin: 1, Selasa: 2, Rabu: 3, Khamis: 4, Jumaat: 5, Sabtu: 6, Ahad: 7 };
+
+  const senarai = adminJadual.filter(j => {
+    if (fm && j.makmal !== fm) return false;
+    if (aktifSahaja && j.hingga && j.hingga < h) return false;
+    if (q && !(j.guru + ' ' + j.kelas).toLowerCase().includes(q)) return false;
+    return true;
+  }).sort((a, b) => a.makmal.localeCompare(b.makmal) || (urutHari[a.hari] || 9) - (urutHari[b.hari] || 9) ||
+    timeToMins(a.jamMula) - timeToMins(b.jamMula));
+
+  if (!senarai.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-3">Tiada jadual tetap.</td></tr>';
+  } else {
+    tbody.innerHTML = senarai.map(j => `
+      <tr>
+        <td>${esc(j.makmal)}</td>
+        <td><b>${esc(j.hari)}</b><br>${esc(j.jamMula)} - ${esc(j.jamTamat)}</td>
+        <td><b>${esc(j.guru)}</b><br><span class="text-muted">${esc(j.kelas)}</span></td>
+        <td>${esc(j.dari)}<br>hingga ${j.hingga ? esc(j.hingga) : '<i>tiada had</i>'}</td>
+        <td>${statusJadual(j)}</td>
+        <td class="text-center text-nowrap">
+          <button class="btn btn-sm btn-outline-primary" title="Sunting (betulkan kesilapan)" onclick="bukaModalJadual('${esc(j.id)}', false)">✏️</button>
+          <button class="btn btn-sm btn-outline-success" title="Tukar jadual (simpan versi lama)" onclick="bukaModalJadual('${esc(j.id)}', true)">🔄</button>
+          <button class="btn btn-sm btn-outline-secondary" title="Aktif / nyahaktif" onclick="toggleJadual('${esc(j.id)}')">⏯</button>
+          <button class="btn btn-sm btn-outline-warning" title="Tamatkan" onclick="bukaTamatJadual('${esc(j.id)}')">⏹</button>
+          <button class="btn btn-sm btn-outline-danger" title="Padam kekal" onclick="padamJadual('${esc(j.id)}')">🗑️</button>
+        </td>
+      </tr>`).join('');
+  }
+
+  const sel = document.getElementById('pcJadual');
+  if (sel) {
+    const cur = sel.value;
+    sel.innerHTML = '<option value="SEMUA">Semua Jadual</option>' + adminJadual
+      .filter(j => !(j.hingga && j.hingga < h))
+      .map(j => `<option value="${esc(j.id)}">${esc(j.guru)} - ${esc(j.hari)} ${esc(j.jamMula)} (${esc(j.makmal.replace('Makmal Komputer ', 'MK'))})</option>`).join('');
+    sel.value = cur && Array.from(sel.options).some(o => o.value === cur) ? cur : 'SEMUA';
+  }
+}
+
+function renderPengecualianAdmin() {
+  const tbody = document.getElementById('pengecualianAdminBody');
+  if (!tbody) return;
+  const senarai = adminPeng.slice().sort((a, b) => b.mula.localeCompare(a.mula));
+  if (!senarai.length) {
+    tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">Tiada pengecualian.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = senarai.map(p => {
+    const j = adminJadual.filter(x => x.id === p.idJadual)[0];
+    return `<tr>
+      <td>${esc(p.mula)}${p.tamat !== p.mula ? '<br>hingga ' + esc(p.tamat) : ''}</td>
+      <td>${p.makmal === 'SEMUA' ? 'Semua' : esc(p.makmal)}</td>
+      <td>${p.idJadual === 'SEMUA' ? 'Semua' : (j ? esc(j.guru) + ' (' + esc(j.hari) + ' ' + esc(j.jamMula) + ')' : esc(p.idJadual))}</td>
+      <td>${esc(p.sebab)}</td>
+      <td class="text-center"><button class="btn btn-sm btn-outline-danger" onclick="padamPengecualian('${esc(p.id)}')">🗑️</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function handleTambahJadual(e) {
+  e.preventDefault();
+  const d = {
+    guru: document.getElementById('jfGuru').value,
+    emel: document.getElementById('jfEmel').value,
+    kelas: document.getElementById('jfKelas').value,
+    makmal: document.getElementById('jfMakmal').value,
+    hari: document.getElementById('jfHari').value,
+    jamMula: document.getElementById('jfMula').value,
+    jamTamat: document.getElementById('jfTamat').value,
+    dari: document.getElementById('jfDari').value,
+    hingga: document.getElementById('jfHingga').value
+  };
+  callApi('addJadualTetap', d).then(function(res) {
+    notif('Jadual Tetap', res);
+    if (!String(res).includes('RALAT')) { document.getElementById('jadualForm').reset(); loadJadualAdmin(); fetchData(); }
+  });
+}
+
+function bukaModalJadual(id, versiBaru) {
+  const j = adminJadual.filter(x => x.id === id)[0];
+  if (!j) return;
+  document.getElementById('ejId').value = j.id;
+  document.getElementById('ejGuru').value = j.guru;
+  document.getElementById('ejEmel').value = j.emel || '';
+  document.getElementById('ejKelas').value = j.kelas;
+  document.getElementById('ejMakmal').value = j.makmal;
+  document.getElementById('ejHari').value = j.hari;
+  document.getElementById('ejMula').value = j.jamMula;
+  document.getElementById('ejTamat').value = j.jamTamat;
+  document.getElementById('ejDari').value = j.dari;
+  document.getElementById('ejHingga').value = j.hingga || '';
+  document.getElementById('ejDari').dataset.asal = j.dari;
+  document.getElementById('ejVersi').checked = !!versiBaru;
+  document.getElementById('ejBerkuat').value = '';
+  document.getElementById('ejTajuk').innerText = versiBaru ? '🔄 Tukar Jadual (simpan versi lama)' : '✏️ Sunting Jadual Tetap';
+  toggleVersiBaru();
+  new bootstrap.Modal(document.getElementById('modalJadual')).show();
+}
+
+function toggleVersiBaru() {
+  const on = document.getElementById('ejVersi').checked;
+  document.getElementById('ejBerkuatWrap').classList.toggle('d-none', !on);
+  document.getElementById('ejDari').disabled = on;
+}
+
+function simpanModalJadual() {
+  const versi = document.getElementById('ejVersi').checked;
+  const asal = document.getElementById('ejDari').dataset.asal || '';
+  const berkuat = document.getElementById('ejBerkuat').value;
+  if (versi && !berkuat) { showNotification('Ralat', 'RALAT: Sila pilih tarikh versi baharu berkuat kuasa.', 'danger'); return; }
+  if (versi && berkuat <= asal) { showNotification('Ralat', `RALAT: Tarikh berkuat kuasa mesti selepas ${asal} (tarikh mula versi lama).`, 'danger'); return; }
+  const d = {
+    id: document.getElementById('ejId').value,
+    guru: document.getElementById('ejGuru').value,
+    emel: document.getElementById('ejEmel').value,
+    kelas: document.getElementById('ejKelas').value,
+    makmal: document.getElementById('ejMakmal').value,
+    hari: document.getElementById('ejHari').value,
+    jamMula: document.getElementById('ejMula').value,
+    jamTamat: document.getElementById('ejTamat').value,
+    dari: document.getElementById('ejDari').value,
+    hingga: document.getElementById('ejHingga').value,
+    versiBaru: versi,
+    berkuatKuasa: berkuat
+  };
+  callApi('updateJadualTetap', d).then(function(res) {
+    notif('Jadual Tetap', res);
+    if (!String(res).includes('RALAT')) {
+      bootstrap.Modal.getInstance(document.getElementById('modalJadual')).hide();
+      loadJadualAdmin(); fetchData();
+    }
+  });
+}
+
+function bukaTamatJadual(id) {
+  const j = adminJadual.filter(x => x.id === id)[0];
+  if (!j) return;
+  document.getElementById('tjId').value = id;
+  document.getElementById('tjInfo').innerText = `${j.guru} - ${j.hari} ${j.jamMula}-${j.jamTamat} (${j.makmal}). Rekod dikekalkan, slot dibuka selepas tarikh ini.`;
+  document.getElementById('tjTarikh').value = hariIniStr();
+  new bootstrap.Modal(document.getElementById('modalTamatJadual')).show();
+}
+
+function simpanTamatJadual() {
+  callApi('tamatkanJadualTetap', { id: document.getElementById('tjId').value, hingga: document.getElementById('tjTarikh').value }).then(function(res) {
+    notif('Jadual Tetap', res);
+    if (!String(res).includes('RALAT')) {
+      bootstrap.Modal.getInstance(document.getElementById('modalTamatJadual')).hide();
+      loadJadualAdmin(); fetchData();
+    }
+  });
+}
+
+function toggleJadual(id) {
+  callApi('toggleAktifJadual', { id: id }).then(function(res) {
+    notif('Jadual Tetap', res); loadJadualAdmin(); fetchData();
+  });
+}
+
+function padamJadual(id) {
+  showConfirm('Padam Jadual Tetap', 'Jadual ini akan dipadam KEKAL. Jika jadual hanya bertukar, gunakan butang 🔄 Tukar atau ⏹ Tamatkan supaya sejarah dikekalkan. Teruskan padam?', function() {
+    callApi('padamJadualTetap', { id: id }).then(function(res) {
+      notif('Jadual Tetap', res); loadJadualAdmin(); fetchData();
+    });
+  });
+}
+
+function handleTambahPengecualian(e) {
+  e.preventDefault();
+  const d = {
+    tarikh: document.getElementById('pcMula').value,
+    tarikhTamat: document.getElementById('pcTamat').value,
+    makmal: document.getElementById('pcMakmal').value,
+    idJadual: document.getElementById('pcJadual').value,
+    sebab: document.getElementById('pcSebab').value
+  };
+  callApi('addPengecualian', d).then(function(res) {
+    notif('Pengecualian', res);
+    if (!String(res).includes('RALAT')) { document.getElementById('formPengecualian').reset(); loadJadualAdmin(); fetchData(); }
+  });
+}
+
+function padamPengecualian(id) {
+  showConfirm('Padam Pengecualian', 'Slot jadual tetap pada tarikh itu akan disekat semula. Teruskan?', function() {
+    callApi('deletePengecualian', { id: id }).then(function(res) {
+      notif('Pengecualian', res); loadJadualAdmin(); fetchData();
+    });
+  });
+}
+
+// Import: Guru, Emel, Makmal(1/2/3), Hari, Jam Mula, Jam Tamat, Kelas
+function handleImportJadual() {
+  const teks = document.getElementById('impTeks').value;
+  const dari = document.getElementById('impDari').value;
+  if (!teks.trim()) { showNotification('Ralat', 'RALAT: Sila tampal data jadual.', 'danger'); return; }
+  if (!dari) { showNotification('Ralat', 'RALAT: Sila pilih tarikh berkuat kuasa.', 'danger'); return; }
+  const rows = [];
+  teks.split(/\r?\n/).forEach(line => {
+    if (!line.trim()) return;
+    const c = (line.includes('\t') ? line.split('\t') : line.split(',')).map(x => x.trim());
+    if (c.length < 7) { rows.push({ guru: c[0] || '?', makmal: '', hari: '', jamMula: '', jamTamat: '', kelas: '' }); return; }
+    if (c[3].toLowerCase() === 'hari') return; // tajuk lajur
+    let mk = c[2];
+    if (/^[1-3]$/.test(mk)) mk = 'Makmal Komputer ' + mk;
+    rows.push({ guru: c[0], emel: c[1], makmal: mk, hari: c[3], jamMula: c[4], jamTamat: c[5], kelas: c.slice(6).join(', ') });
+  });
+  callApi('importJadualTetap', { rows: rows, dari: dari, hingga: document.getElementById('impHingga').value }).then(function(res) {
+    notif('Import Jadual', res);
+    if (String(res).includes('✅')) { document.getElementById('impTeks').value = ''; loadJadualAdmin(); fetchData(); }
+  });
+}
+
+// ---------------- PENGGUNA: MAKLUM BALAS ----------------
+function handleFeedbackSubmit(e) {
+  e.preventDefault();
+  const btn = document.getElementById('fbSubmitBtn');
+  btn.disabled = true;
+  btn.innerText = '⏳ Menghantar...';
+  const d = {
+    nama: document.getElementById('fbNama').value,
+    emel: document.getElementById('fbEmel').value,
+    kategori: document.getElementById('fbKategori').value,
+    makmal: document.getElementById('fbMakmal').value,
+    rujukan: document.getElementById('fbRujukan').value,
+    mesej: document.getElementById('fbMesej').value,
+    website: document.getElementById('fbWebsite').value
+  };
+  callApi('submitFeedback', d).then(function(res) {
+    btn.disabled = false;
+    btn.innerText = 'Hantar Maklum Balas';
+    if (String(res).includes('RALAT')) {
+      showNotification('Ralat', String(res), 'danger');
+    } else {
+      showNotification('Maklum Balas Dihantar', String(res), 'success');
+      document.getElementById('feedbackForm').reset();
+      document.getElementById('fbCariEmel').value = d.emel;
+      semakMaklumBalasUser();
+    }
+  });
+}
+
+function semakMaklumBalasUser() {
+  const emel = document.getElementById('fbCariEmel').value.trim();
+  const el = document.getElementById('fbHasil');
+  if (!emel) { el.innerHTML = '<div class="alert alert-warning small">Sila masukkan emel anda.</div>'; return; }
+  el.innerHTML = '<div class="text-center text-muted small py-3">⏳ Mencari...</div>';
+  callApi('semakMaklumBalas', { email: emel }).then(function(list) {
+    if (!Array.isArray(list) || !list.length) {
+      el.innerHTML = '<div class="alert alert-secondary small text-center">Tiada tiket atau mesej untuk emel ini.</div>';
+      return;
+    }
+    const warna = { Baru: 'bg-warning text-dark', Dibaca: 'bg-info text-dark', Selesai: 'bg-success', Dihantar: 'bg-primary' };
+    el.innerHTML = list.map(r => `
+      <div class="ticket-card ${r.pengirim === 'Admin' ? 'admin-msg' : ''}">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <b class="small">${esc(r.id)} · ${esc(r.kategori)}</b>
+          <span class="badge ${warna[r.status] || 'bg-secondary'}">${r.pengirim === 'Admin' ? 'Mesej Admin' : esc(r.status)}</span>
+        </div>
+        <div class="text-muted" style="font-size:.72rem;">${esc(r.tarikh)}${r.makmal ? ' · ' + esc(r.makmal) : ''}${r.rujukan ? ' · Rujukan: ' + esc(r.rujukan) : ''}</div>
+        <div class="small mt-1 pre-wrap">${esc(r.mesej)}</div>
+        ${r.balasan ? `<div class="ticket-reply"><b>💬 Balasan Admin</b> <span class="text-muted">(${esc(r.tarikhBalas)})</span><div class="pre-wrap mt-1">${esc(r.balasan)}</div></div>` : ''}
+      </div>`).join('');
+  });
+}
+
+// ---------------- ADMIN: MAKLUM BALAS ----------------
+function loadFeedbackAdmin() {
+  callApi('adminGetFeedback').then(function(list) {
+    adminFeedback = Array.isArray(list) ? list : [];
+    renderFeedbackAdmin();
+  });
+}
+
+function renderFeedbackAdmin() {
+  const tbody = document.getElementById('fbaBody');
+  if (!tbody) return;
+  const baru = adminFeedback.filter(r => r.pengirim === 'Pengguna' && r.status === 'Baru').length;
+  const badge = document.getElementById('badgeFb');
+  badge.innerText = baru;
+  badge.classList.toggle('d-none', baru === 0);
+
+  const f = document.getElementById('fbaFilter').value;
+  const senarai = adminFeedback.filter(r => !f || r.status === f);
+  if (!senarai.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-3">Tiada rekod.</td></tr>';
+    return;
+  }
+  const warna = { Baru: 'bg-warning text-dark', Dibaca: 'bg-info text-dark', Selesai: 'bg-success', Dihantar: 'bg-primary' };
+  tbody.innerHTML = senarai.map(r => `
+    <tr>
+      <td><b>${esc(r.id)}</b><br><span class="text-muted">${esc(r.tarikh)}</span></td>
+      <td>${esc(r.nama)}<br><span class="text-muted">${esc(r.emel)}</span>${r.pengirim === 'Admin' ? '<br><span class="badge bg-primary">Admin → Pengguna</span>' : ''}</td>
+      <td>${esc(r.kategori)}${r.makmal ? '<br><span class="text-muted">' + esc(r.makmal) + '</span>' : ''}${r.rujukan ? '<br><span class="text-muted">Rujukan: ' + esc(r.rujukan) + '</span>' : ''}</td>
+      <td style="min-width:240px;"><div class="pre-wrap">${esc(r.mesej)}</div>${r.balasan ? `<div class="ticket-reply pre-wrap"><b>Balasan:</b> ${esc(r.balasan)}</div>` : ''}</td>
+      <td><span class="badge ${warna[r.status] || 'bg-secondary'}">${esc(r.status)}</span></td>
+      <td class="text-center text-nowrap">
+        ${r.pengirim === 'Pengguna' ? `<button class="btn btn-sm btn-primary" title="Balas" onclick="bukaModalBalas('${esc(r.id)}')">📩</button>` : ''}
+        ${r.status === 'Baru' ? `<button class="btn btn-sm btn-outline-info" title="Tandakan dibaca" onclick="tukarStatusFb('${esc(r.id)}','Dibaca')">👁️</button>` : ''}
+        ${r.pengirim === 'Pengguna' && r.status !== 'Selesai' ? `<button class="btn btn-sm btn-outline-success" title="Tandakan selesai" onclick="tukarStatusFb('${esc(r.id)}','Selesai')">✔</button>` : ''}
+        <button class="btn btn-sm btn-outline-danger" title="Padam" onclick="padamFb('${esc(r.id)}')">🗑️</button>
+      </td>
+    </tr>`).join('');
+}
+
+function bukaModalBalas(id) {
+  const r = adminFeedback.filter(x => x.id === id)[0];
+  if (!r) return;
+  document.getElementById('balasId').value = id;
+  document.getElementById('balasInfo').innerText = `${r.id} · ${r.nama} (${r.emel})\n${r.kategori}\n\n${r.mesej}`;
+  document.getElementById('balasMesej').value = '';
+  new bootstrap.Modal(document.getElementById('modalBalas')).show();
+}
+
+function hantarBalasan() {
+  const id = document.getElementById('balasId').value;
+  const balasan = document.getElementById('balasMesej').value;
+  callApi('balasMaklumBalas', { id: id, balasan: balasan }).then(function(res) {
+    notif('Balas Maklum Balas', res);
+    if (!String(res).includes('RALAT')) {
+      bootstrap.Modal.getInstance(document.getElementById('modalBalas')).hide();
+      loadFeedbackAdmin();
+    }
+  });
+}
+
+function tukarStatusFb(id, status) {
+  callApi('tukarStatusMaklumBalas', { id: id, status: status }).then(function(res) {
+    if (String(res).includes('RALAT')) notif('Maklum Balas', res);
+    loadFeedbackAdmin();
+  });
+}
+
+function padamFb(id) {
+  showConfirm('Padam Rekod', 'Rekod maklum balas ini akan dipadam kekal. Teruskan?', function() {
+    callApi('padamMaklumBalas', { id: id }).then(function(res) {
+      notif('Maklum Balas', res); loadFeedbackAdmin();
+    });
+  });
+}
+
+function autoNamaPemohon() {
+  const emel = document.getElementById('mmEmel').value.trim().toLowerCase();
+  if (!emel || document.getElementById('mmNama').value) return;
+  for (let i = 1; i < allBookings.length; i++) {
+    if ((allBookings[i][3] || '').toString().toLowerCase() === emel) {
+      document.getElementById('mmNama').value = allBookings[i][2] || '';
+      break;
+    }
+  }
+}
+
+function isiSenaraiEmelPemohon() {
+  const dl = document.getElementById('senaraiEmelPemohon');
+  if (!dl) return;
+  const set = {};
+  for (let i = 1; i < allBookings.length; i++) {
+    const e = (allBookings[i][3] || '').toString().trim();
+    if (e && e.toLowerCase() !== 'admin@smklundu.edu.my') set[e.toLowerCase()] = e;
+  }
+  dl.innerHTML = Object.keys(set).sort().map(k => `<option value="${esc(set[k])}"></option>`).join('');
+}
+
+function handleMesejAdmin(e) {
+  e.preventDefault();
+  const d = {
+    emel: document.getElementById('mmEmel').value,
+    nama: document.getElementById('mmNama').value,
+    kategori: document.getElementById('mmKategori').value,
+    rujukan: document.getElementById('mmRujukan').value,
+    mesej: document.getElementById('mmMesej').value
+  };
+  callApi('hantarMesejAdmin', d).then(function(res) {
+    notif('Mesej Admin', res);
+    if (!String(res).includes('RALAT')) { document.getElementById('mesejAdminForm').reset(); loadFeedbackAdmin(); }
+  });
+}
+
+// ---------------- ADMIN: PENGUMUMAN ----------------
+function loadPengumumanAdmin() {
+  isiSenaraiEmelPemohon();
+  callApi('adminGetPengumuman').then(function(list) {
+    adminPengumuman = Array.isArray(list) ? list : [];
+    const el = document.getElementById('pmBody');
+    if (!el) return;
+    if (!adminPengumuman.length) { el.innerHTML = '<div class="text-muted small text-center">Tiada pengumuman.</div>'; return; }
+    const h = hariIniStr();
+    el.innerHTML = adminPengumuman.map(p => {
+      const tamat = p.tamat && p.tamat < h;
+      return `<div class="d-flex justify-content-between align-items-start border rounded p-2 mb-2 small ${tamat ? 'bg-light text-muted' : ''}">
+        <div><span class="badge bg-secondary me-1">${esc(p.jenis)}</span>${esc(p.mesej)}<br>
+        <span class="text-muted" style="font-size:.7rem;">${esc(p.mula || '-')} → ${esc(p.tamat || 'tiada had')}${tamat ? ' (tamat)' : ''}</span></div>
+        <button class="btn btn-sm btn-outline-danger ms-2" onclick="padamPengumumanUI('${esc(p.id)}')">🗑️</button>
+      </div>`;
+    }).join('');
+  });
+}
+
+function handleTambahPengumuman(e) {
+  e.preventDefault();
+  const d = {
+    mesej: document.getElementById('pmMesej').value,
+    jenis: document.getElementById('pmJenis').value,
+    mula: document.getElementById('pmMula').value,
+    tamat: document.getElementById('pmTamat').value
+  };
+  callApi('addPengumuman', d).then(function(res) {
+    notif('Pengumuman', res);
+    if (!String(res).includes('RALAT')) { document.getElementById('pengumumanForm').reset(); loadPengumumanAdmin(); fetchData(); }
+  });
+}
+
+function padamPengumumanUI(id) {
+  callApi('padamPengumuman', { id: id }).then(function(res) {
+    notif('Pengumuman', res); loadPengumumanAdmin(); fetchData();
+  });
 }
 
 function janaJadualLaporanAdmin() {
