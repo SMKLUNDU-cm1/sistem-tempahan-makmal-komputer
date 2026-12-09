@@ -231,6 +231,9 @@
         <li class="nav-item">
           <button class="nav-link" id="btnTabFeedback" onclick="paparTab('feedback')">💬 Maklum Balas</button>
         </li>
+        <li class="nav-item">
+          <button class="nav-link" id="btnTabJadualReq" onclick="paparTab('jadualReq')">🔁 Mohon Tukar Jadual</button>
+        </li>
       </ul>
     </div>
 
@@ -333,10 +336,10 @@
     <div id="tabSemak" class="d-none">
       <div class="card-custom max-width-700 mx-auto" style="max-width: 680px;">
         <h5 class="fw-bold text-primary mb-2 text-center">🔍 Semakan Status & Cetak Slip Tempahan</h5>
-        <p class="text-muted small text-center mb-4">Masukkan <b>Emel</b> atau <b>Nama Pemohon</b> untuk menyemak permohonan dan mencetak slip pengesahan.</p>
+        <p class="text-muted small text-center mb-4">Masukkan <b>Emel</b> yang digunakan semasa memohon untuk menyemak permohonan, membatalkan tempahan dan mencetak slip pengesahan.</p>
         
         <div class="input-group mb-4">
-          <input type="text" id="inputCariUser" class="form-control" placeholder="Masukkan Emel atau Nama Pemohon...">
+          <input type="email" id="inputCariUser" class="form-control" placeholder="Masukkan emel pemohon..." onkeydown="if(event.key==='Enter') prosesSemakUser()">
           <button class="btn btn-primary px-4 fw-bold" onclick="prosesSemakUser()">Cari Rekod</button>
         </div>
 
@@ -418,6 +421,97 @@
       </div>
     </div>
 
+    <!-- 3C. TAB PERMOHONAN TUKAR JADUAL (GURU) -->
+    <div id="tabJadualReq" class="d-none">
+      <div class="row">
+        <div class="col-lg-7">
+          <div class="card-custom">
+            <h5 class="fw-bold text-primary mb-1">🔁 Permohonan Perubahan Jadual Tetap</h5>
+            <p class="text-muted small mb-3">Untuk guru yang mempunyai kelas tetap di makmal. Permohonan disemak oleh Admin dan jadual dikemas kini secara automatik jika diluluskan. Tidak perlu menempah berulang kali.</p>
+            <form id="jrForm" onsubmit="handleJadualReq(event)">
+              <div class="row">
+                <div class="col-md-6 mb-3"><label class="form-label fw-bold small">Nama</label><input type="text" class="form-control" id="jrNama" maxlength="100" required></div>
+                <div class="col-md-6 mb-3"><label class="form-label fw-bold small">Emel</label><input type="email" class="form-control" id="jrEmel" maxlength="120" required></div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-bold small">Jenis Permohonan</label>
+                <select class="form-select" id="jrJenis" onchange="jrTukarJenis()">
+                  <option value="Lepas Slot">Lepaskan slot pada tarikh tertentu (tidak menggunakan makmal)</option>
+                  <option value="Tukar">Tukar hari / masa / makmal jadual tetap saya</option>
+                  <option value="Tambah">Tambah kelas tetap baharu</option>
+                  <option value="Tamat">Tamatkan jadual tetap saya</option>
+                </select>
+              </div>
+              <div class="mb-3" id="jrBlokJadual">
+                <label class="form-label fw-bold small">Jadual berkaitan</label>
+                <select class="form-select" id="jrJadual"><option value="">-- Pilih jadual anda --</option></select>
+                <div class="text-muted" style="font-size:.72rem;">Emel anda mesti sama dengan emel yang didaftarkan Admin untuk jadual ini (jika ada).</div>
+              </div>
+              <div class="mb-3" id="jrBlokTarikh">
+                <label class="form-label fw-bold small" id="jrLabelTarikh">Tarikh slot yang dilepaskan</label>
+                <input type="date" class="form-control" id="jrTarikhSlot">
+              </div>
+              <div id="jrBlokBaru" class="d-none">
+                <div class="row">
+                  <div class="col-md-6 mb-3"><label class="form-label fw-bold small">Makmal</label><select class="form-select" id="jrMakmal"><option value="Makmal Komputer 1">Makmal Komputer 1</option><option value="Makmal Komputer 2">Makmal Komputer 2</option><option value="Makmal Komputer 3">Makmal Komputer 3</option></select></div>
+                  <div class="col-md-6 mb-3"><label class="form-label fw-bold small">Hari</label><select class="form-select" id="jrHari"><option>Isnin</option><option>Selasa</option><option>Rabu</option><option>Khamis</option><option>Jumaat</option><option>Sabtu</option><option>Ahad</option></select></div>
+                  <div class="col-md-6 mb-3"><label class="form-label fw-bold small">Jam Mula</label><input type="time" class="form-control" id="jrMula" min="07:00" max="17:00"></div>
+                  <div class="col-md-6 mb-3"><label class="form-label fw-bold small">Jam Tamat</label><input type="time" class="form-control" id="jrTamat" min="07:00" max="17:00"></div>
+                  <div class="col-md-6 mb-3"><label class="form-label fw-bold small">Kelas / Subjek</label><input type="text" class="form-control" id="jrKelas" maxlength="100" placeholder="Cth: 4 Sains - ASK"></div>
+                  <div class="col-md-6 mb-3"><label class="form-label fw-bold small">Berkuat kuasa mulai</label><input type="date" class="form-control" id="jrBerkuat"></div>
+                </div>
+              </div>
+              <div class="mb-3"><label class="form-label fw-bold small">Sebab</label><textarea class="form-control" id="jrSebab" rows="2" maxlength="300" required placeholder="Cth: Jadual waktu semester baharu / menghadiri kursus"></textarea></div>
+              <input type="text" id="jrWebsite" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;" aria-hidden="true">
+              <button type="submit" class="btn btn-primary w-100 py-2 fw-bold" id="jrSubmitBtn">Hantar Permohonan</button>
+            </form>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="card-custom">
+            <h5 class="fw-bold text-dark mb-1">📬 Semak Status Permohonan</h5>
+            <p class="text-muted small mb-3">Masukkan emel yang anda gunakan semasa memohon.</p>
+            <div class="input-group mb-3">
+              <input type="email" id="jrCariEmel" class="form-control" placeholder="emel@contoh.com" onkeydown="if(event.key==='Enter') semakJadualReq()">
+              <button class="btn btn-primary fw-bold px-4" onclick="semakJadualReq()">Semak</button>
+            </div>
+            <div id="jrHasil"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3D. PENILAIAN SELEPAS GUNA (DIBUKA MELALUI PAUTAN EMEL) -->
+    <div id="tabNilai" class="d-none">
+      <div class="card-custom mx-auto" style="max-width: 580px;">
+        <h5 class="fw-bold text-primary mb-2 text-center">⭐ Penilaian Penggunaan Makmal</h5>
+        <div id="nlInfo" class="small text-center text-muted mb-3">⏳ Memuatkan...</div>
+        <div id="nlBorang" class="d-none">
+          <label class="form-label fw-bold small">Penilaian keseluruhan</label>
+          <div id="nlBintang" class="d-flex justify-content-center gap-2 mb-1">
+            <button type="button" class="btn btn-outline-warning btn-lg px-3" data-n="1" onclick="pilihBintang(1)">★</button>
+            <button type="button" class="btn btn-outline-warning btn-lg px-3" data-n="2" onclick="pilihBintang(2)">★</button>
+            <button type="button" class="btn btn-outline-warning btn-lg px-3" data-n="3" onclick="pilihBintang(3)">★</button>
+            <button type="button" class="btn btn-outline-warning btn-lg px-3" data-n="4" onclick="pilihBintang(4)">★</button>
+            <button type="button" class="btn btn-outline-warning btn-lg px-3" data-n="5" onclick="pilihBintang(5)">★</button>
+          </div>
+          <div class="text-center text-muted small mb-3" id="nlBintangTeks">Sila pilih 1 (kurang memuaskan) hingga 5 (cemerlang)</div>
+          <label class="form-label fw-bold small">Adakah anda menghadapi masalah atau kerosakan?</label>
+          <div class="mb-3">
+            <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="nlMasalah" id="nlMasalahTidak" value="Tidak" checked onchange="nlToggleMasalah()"><label class="form-check-label" for="nlMasalahTidak">Tiada masalah</label></div>
+            <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="nlMasalah" id="nlMasalahYa" value="Ya" onchange="nlToggleMasalah()"><label class="form-check-label" for="nlMasalahYa">Ada masalah / kerosakan</label></div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold small" id="nlButiranLabel">Komen (pilihan)</label>
+            <textarea class="form-control" id="nlButiran" rows="3" maxlength="1000"></textarea>
+          </div>
+          <button class="btn btn-primary w-100 fw-bold py-2" id="nlHantarBtn" onclick="hantarNilai()">Hantar Penilaian</button>
+        </div>
+        <div id="nlSelesai" class="alert alert-success small d-none mb-0"></div>
+        <div class="text-center mt-3"><a href="#" class="small" onclick="event.preventDefault(); history.replaceState(null,'',location.pathname+location.search); paparTab('form');">← Kembali ke halaman utama</a></div>
+      </div>
+    </div>
+
     <!-- 4. PORTAL ADMIN ICT -->
     <div id="tabAdmin" class="d-none">
       <div class="alert alert-primary d-flex justify-content-between align-items-center mb-4 rounded-3 shadow-sm">
@@ -443,7 +537,7 @@
             <button class="nav-link" id="btnAdminTabLaporan" onclick="paparAdminTab('laporan')">📊 Penjanaan Laporan</button>
           </li>
           <li class="nav-item">
-            <button class="nav-link" id="btnAdminTabJadual" onclick="paparAdminTab('jadual')">📆 Jadual Tetap</button>
+            <button class="nav-link" id="btnAdminTabJadual" onclick="paparAdminTab('jadual')">📆 Jadual Tetap <span id="badgePj" class="badge bg-danger d-none">0</span></button>
           </li>
           <li class="nav-item">
             <button class="nav-link" id="btnAdminTabFeedback" onclick="paparAdminTab('feedback')">💬 Maklum Balas <span id="badgeFb" class="badge bg-danger d-none">0</span></button>
@@ -599,8 +693,8 @@
             <input type="email" id="tetapanAdminEmel" class="form-control form-control-sm">
           </div>
           <div class="mb-2">
-            <label class="form-label small fw-bold">Kata Laluan Baharu</label>
-            <input type="password" id="tetapanAdminPass" class="form-control form-control-sm">
+            <label class="form-label small fw-bold">Kata Laluan Baharu <span class="text-muted fw-normal">(kosongkan jika tidak mahu tukar; min. 8 aksara)</span></label>
+            <input type="password" id="tetapanAdminPass" class="form-control form-control-sm" autocomplete="new-password" placeholder="••••••••">
           </div>
           <button class="btn btn-secondary btn-sm w-100 fw-bold mt-2" onclick="simpanProfilAdmin()">Simpan Tetapan Admin</button>
           <div id="msgTetapanAdmin" class="small mt-2 text-center text-success fw-bold"></div>
@@ -611,6 +705,23 @@
       <div id="adminTabJadual" class="d-none">
         <div class="alert alert-info small">
           <b>📆 Jadual Tetap Guru</b> — slot di bawah disekat <b>setiap minggu secara automatik</b> tanpa menulis tempahan berulang. Jika jadual guru bertukar, tekan <b>🔄 Tukar</b> (versi lama dikekalkan sehingga sehari sebelum tarikh berkuat kuasa). Untuk cuti atau minggu tertentu sahaja, guna <b>Pengecualian</b>.
+        </div>
+
+        <div class="card-custom border-top border-4 border-danger">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+            <h5 class="fw-bold text-dark mb-0">📨 Permohonan Perubahan Jadual daripada Guru</h5>
+            <div class="d-flex gap-2">
+              <select id="pjFilter" class="form-select form-select-sm" onchange="renderPJAdmin()"><option value="Baru">Menunggu keputusan</option><option value="">Semua</option></select>
+              <button class="btn btn-sm btn-outline-primary fw-bold" onclick="loadPermohonanJadualAdmin()">🔄</button>
+            </div>
+          </div>
+          <p class="text-muted small mb-2">Guru memohon di tab <b>🔁 Mohon Tukar Jadual</b>. Jika diluluskan, jadual dan pengecualian dikemas kini secara automatik (dengan semakan pertindihan).</p>
+          <div class="table-responsive">
+            <table class="table table-bordered align-middle" style="font-size:0.8rem;">
+              <thead class="table-dark"><tr><th>Tarikh</th><th>Pemohon</th><th>Permohonan</th><th>Status</th><th class="text-center">Tindakan</th></tr></thead>
+              <tbody id="pjAdminBody"><tr><td colspan="5" class="text-center text-muted py-3">Tiada permohonan.</td></tr></tbody>
+            </table>
+          </div>
         </div>
 
         <div class="card-custom border-top border-4 border-primary">
@@ -707,6 +818,33 @@
           </div>
         </div>
 
+        <div class="card-custom border-top border-4 border-warning">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+            <h5 class="fw-bold text-dark mb-0">⭐ Penilaian Pengguna Selepas Guna</h5>
+            <button class="btn btn-sm btn-outline-primary fw-bold" onclick="loadPenilaianAdmin()">🔄</button>
+          </div>
+          <div class="row text-center g-2 mb-3">
+            <div class="col-3"><div class="border rounded p-2"><div class="fs-4 fw-bold" id="pnDihantar">0</div><div class="small text-muted">Emel dihantar</div></div></div>
+            <div class="col-3"><div class="border rounded p-2"><div class="fs-4 fw-bold" id="pnDinilai">0</div><div class="small text-muted">Dinilai</div></div></div>
+            <div class="col-3"><div class="border rounded p-2"><div class="fs-4 fw-bold text-warning" id="pnPurata">-</div><div class="small text-muted">Purata / 5</div></div></div>
+            <div class="col-3"><div class="border rounded p-2"><div class="fs-4 fw-bold text-danger" id="pnMasalah">0</div><div class="small text-muted">Lapor masalah</div></div></div>
+          </div>
+          <div class="d-flex align-items-center flex-wrap gap-3 p-2 bg-light border rounded mb-3">
+            <div class="form-check form-switch mb-0">
+              <input class="form-check-input" type="checkbox" role="switch" id="pnAktif" onchange="togglePenilaianUI(this.checked)">
+              <label class="form-check-label small fw-bold" for="pnAktif">Hantar emel penilaian automatik setiap pagi (sehari selepas tempahan diluluskan digunakan)</label>
+            </div>
+            <button class="btn btn-sm btn-outline-secondary fw-bold ms-auto" onclick="hantarPenilaianUI()">Hantar sekarang</button>
+          </div>
+          <div class="text-muted small mb-2" id="pnInfoUrl"></div>
+          <div class="table-responsive">
+            <table class="table table-bordered align-middle" style="font-size:0.8rem;">
+              <thead class="table-light"><tr><th>Tarikh Guna</th><th>Pengguna</th><th>Makmal</th><th>Rating</th><th>Masalah / Komen</th></tr></thead>
+              <tbody id="pnBody"><tr><td colspan="5" class="text-center text-muted py-3">Belum ada penilaian.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
         <div class="row">
           <div class="col-lg-6">
             <div class="card-custom border-top border-4 border-info">
@@ -794,7 +932,8 @@
     <div id="tabPengetua" class="d-none">
       <div class="alert alert-warning d-flex justify-content-between align-items-center mb-4 rounded-3 shadow-sm">
         <span class="fw-bold text-dark">🎓 SESI AKTIF: PORTAL PELAPORAN PENGETUA</span>
-        <button class="btn btn-sm btn-outline-danger fw-bold" onclick="logKeluarPengetua()">Log Keluar Pengetua</button>
+        <span><button class="btn btn-sm btn-outline-secondary fw-bold me-1" onclick="bukaTukarPass('pengetua', false)">🔑 Tukar Kata Laluan</button>
+        <button class="btn btn-sm btn-outline-danger fw-bold" onclick="logKeluarPengetua()">Log Keluar Pengetua</button></span>
       </div>
 
       <div class="card-custom bg-light mb-4">
@@ -1105,6 +1244,47 @@
   </div>
 </div>
 
+<!-- MODAL: KEPUTUSAN PERMOHONAN JADUAL -->
+<div class="modal fade" id="modalPJ" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content p-3">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold">📨 Keputusan Permohonan Jadual</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="pjId">
+        <div id="pjInfo" class="small p-2 bg-light border rounded mb-3 pre-wrap"></div>
+        <textarea id="pjCatatan" class="form-control mb-3" rows="2" maxlength="300" placeholder="Catatan kepada pemohon (wajib jika menolak)"></textarea>
+        <div class="d-flex gap-2">
+          <button class="btn btn-success flex-fill fw-bold" onclick="keputusanPJ('Lulus')">✔ Luluskan & Kemas Kini Jadual</button>
+          <button class="btn btn-danger flex-fill fw-bold" onclick="keputusanPJ('Tolak')">✖ Tolak</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: TUKAR KATA LALUAN -->
+<div class="modal fade" id="modalTukarPass" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content p-3">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold">🔑 Tukar Kata Laluan</h5>
+      </div>
+      <div class="modal-body">
+        <div id="tpWajib" class="alert alert-warning small d-none">⚠️ Anda masih menggunakan kata laluan <b>lalai</b>. Sila tukar sekarang untuk meneruskan.</div>
+        <input type="password" id="tpLama" class="form-control mb-2" placeholder="Kata laluan semasa" autocomplete="current-password">
+        <input type="password" id="tpBaru" class="form-control mb-2" placeholder="Kata laluan baharu (min. 8 aksara)" autocomplete="new-password">
+        <input type="password" id="tpBaru2" class="form-control mb-2" placeholder="Ulang kata laluan baharu" autocomplete="new-password" onkeydown="if(event.key==='Enter') simpanTukarPass()">
+        <div id="tpMsg" class="small text-danger fw-bold mb-2"></div>
+        <button class="btn btn-primary w-100 fw-bold" onclick="simpanTukarPass()">Simpan Kata Laluan</button>
+        <button class="btn btn-outline-secondary w-100 fw-bold mt-2" id="tpBatal" onclick="batalTukarPass()">Batal</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL: BALAS TIKET -->
 <div class="modal fade" id="modalBalas" tabindex="-1">
   <div class="modal-dialog modal-dialog-centered">
@@ -1131,17 +1311,24 @@
 const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbye11Gn7tiiSX1n0YG10Vu38722cC98n8AMAfcUmUeGlDqoxjMyB5yG6UajOENdSk0N/exec";
 
 // FUNGSI UTAMA ENGINE KOMUNIKASI GITHUB PAGES -> GOOGLE APPS SCRIPT
-async function callApi(action, data = {}) {
+const PENGETUA_ACTIONS = ['simpanPengesahanPengetua', 'dapatkanRekodPengesahanPengetua', 'deleteRekodPengesahanPengetua'];
+function tokenUntuk(action) {
+  if (PENGETUA_ACTIONS.indexOf(action) !== -1) return pengetuaToken;
+  if (action === 'adminGetBookings') return isAdminLoggedIn ? adminToken : pengetuaToken;
+  return adminToken;
+}
+
+async function callApi(action, data = {}, tokenOverride) {
   try {
     const response = await fetch(GAS_WEB_APP_URL, {
       method: "POST",
-      body: JSON.stringify({ action: action, data: data, token: adminToken })
+      body: JSON.stringify({ action: action, data: data, token: tokenOverride !== undefined ? tokenOverride : tokenUntuk(action) })
     });
     const json = await response.json();
     if (json && !Array.isArray(json) && typeof json === 'object' && json.error) {
       if (json.error === 'SESI_TAMAT') {
-        sesiAdminTamat();
-        return "RALAT: Sesi Admin telah tamat. Sila log masuk semula.";
+        sesiTamat(action);
+        return "RALAT: Sesi telah tamat. Sila log masuk semula.";
       }
       return "RALAT: " + json.error;
     }
@@ -1155,6 +1342,7 @@ async function callApi(action, data = {}) {
 let allBookings = [];
 let isAdminLoggedIn = false;
 let adminToken = '';
+let pengetuaToken = '';
 const HARI_LIST = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
 const MAKMAL_LIST = ['Makmal Komputer 1', 'Makmal Komputer 2', 'Makmal Komputer 3'];
 let jadualTetap = [], pengecualian = [], pengumuman = [];
@@ -1219,7 +1407,10 @@ window.onload = function() {
   if (document.getElementById('filterAdminTahunStat')) document.getElementById('filterAdminTahunStat').value = currentYear;
 
   fetchData();
+  semakHashNilai();
 };
+
+window.addEventListener('hashchange', semakHashNilai);
 
 function timeToMins(timeStr) {
   if(!timeStr) return 0;
@@ -1234,6 +1425,9 @@ function paparTab(tabName) {
   document.getElementById('tabAdmin').classList.add('d-none');
   document.getElementById('tabPengetua').classList.add('d-none');
   document.getElementById('tabFeedback').classList.add('d-none');
+  document.getElementById('tabJadualReq').classList.add('d-none');
+  document.getElementById('tabNilai').classList.add('d-none');
+  document.getElementById('btnTabJadualReq').classList.remove('active');
 
   document.getElementById('btnTabForm').classList.remove('active');
   document.getElementById('btnTabSemak').classList.remove('active');
@@ -1243,6 +1437,17 @@ function paparTab(tabName) {
   if (tabName === 'feedback') {
     document.getElementById('tabFeedback').classList.remove('d-none');
     document.getElementById('btnTabFeedback').classList.add('active');
+    return;
+  }
+  if (tabName === 'jadualReq') {
+    document.getElementById('tabJadualReq').classList.remove('d-none');
+    document.getElementById('btnTabJadualReq').classList.add('active');
+    isiPilihanJadualReq();
+    jrTukarJenis();
+    return;
+  }
+  if (tabName === 'nilai') {
+    document.getElementById('tabNilai').classList.remove('d-none');
     return;
   }
 
@@ -1342,15 +1547,19 @@ function prosesLoginAdmin() {
       loadJadualAdmin();
       loadFeedbackAdmin();
       loadPengumumanAdmin();
-      renderAdminDashboard();
+      loadPermohonanJadualAdmin();
+      loadPenilaianAdmin();
+      fetchData();
+      if (res.perluTukar) bukaTukarPass('admin', true);
     } else { msg.innerText = res.message; }
   });
 }
 
 function logKeluarAdmin() { 
+  callApi('logoutAdmin', { token: adminToken }, adminToken);
   isAdminLoggedIn = false; 
-  callApi('logoutAdmin', { token: adminToken });
   adminToken = '';
+  fetchData(); // buang data peribadi (emel) daripada memori pelayar
   showNotification("Log Keluar", "Anda telah berjaya log keluar dari Portal Admin.", "info");
   paparTab('form'); 
 }
@@ -1364,37 +1573,47 @@ function prosesLoginPengetua() {
   callApi('sahkanLoginPengetua', { pass: pass }).then(function(res) {
     if (res.success) {
       isPengetuaLoggedIn = true;
+      pengetuaToken = res.token || '';
       currentPengetuaData.nama = res.nama || 'Pengetua SMK Lundu';
       currentPengetuaData.jawatan = res.jawatan || 'Pengetua';
       document.getElementById('pengesahNama').value = currentPengetuaData.nama;
       bootstrap.Modal.getInstance(document.getElementById('modalLoginPengetua')).hide();
       paparTab('pengetua');
-      janaLaporanPengetua();
+      fetchData();
       loadRekodPengesahanPengetua();
+      if (res.perluTukar) bukaTukarPass('pengetua', true);
     } else { msg.innerText = res.message; }
   });
 }
 
 function logKeluarPengetua() { 
+  callApi('logoutAdmin', { token: pengetuaToken }, pengetuaToken);
   isPengetuaLoggedIn = false; 
+  pengetuaToken = '';
+  fetchData();
   showNotification("Log Keluar", "Anda telah berjaya log keluar dari Portal Pengetua.", "info");
   paparTab('form'); 
 }
 
 function fetchData() {
-  callApi('getDataAwam').then(function(res) {
-    if (res && Array.isArray(res.bookings)) {
-      let data = res.bookings;
-      jadualTetap = Array.isArray(res.jadual) ? res.jadual : [];
-      pengecualian = Array.isArray(res.pengecualian) ? res.pengecualian : [];
-      pengumuman = Array.isArray(res.pengumuman) ? res.pengumuman : [];
-      allBookings = data;
-      renderPengumuman();
-      renderAllBookings();
-      updateGridAndAvailability();
-      if(isAdminLoggedIn) renderAdminDashboard();
-      if(isPengetuaLoggedIn) janaLaporanPengetua();
+  callApi('getDataAwam').then(async function(res) {
+    if (!(res && Array.isArray(res.bookings))) return;
+    let data = res.bookings;
+    // Admin / Pengetua yang sah mendapat data penuh (termasuk emel); orang awam tidak
+    if (isAdminLoggedIn || isPengetuaLoggedIn) {
+      const penuh = await callApi('adminGetBookings');
+      if (Array.isArray(penuh)) data = penuh;
     }
+    jadualTetap = Array.isArray(res.jadual) ? res.jadual : [];
+    pengecualian = Array.isArray(res.pengecualian) ? res.pengecualian : [];
+    pengumuman = Array.isArray(res.pengumuman) ? res.pengumuman : [];
+    isiPilihanJadualReq();
+    allBookings = data.filter((r, i) => i === 0 || r[10] !== 'Cancelled');
+    renderPengumuman();
+    renderAllBookings();
+    updateGridAndAvailability();
+    if (isAdminLoggedIn) { renderAdminDashboard(); isiSenaraiEmelPemohon(); }
+    if (isPengetuaLoggedIn) janaLaporanPengetua();
   });
 }
 
@@ -1582,68 +1801,51 @@ function renderAllBookings() {
   }
 }
 
+let hasilSemakan = [];
+
 function prosesSemakUser() {
-  let q = document.getElementById('inputCariUser').value.toLowerCase().trim();
+  let q = document.getElementById('inputCariUser').value.trim();
   let container = document.getElementById('hasilSemakanUser');
-  container.innerHTML = '';
-  if (!q) { 
-    container.innerHTML = '<div class="alert alert-warning small text-center rounded-3">Sila masukkan Emel atau Nama anda.</div>'; 
-    return; 
+  if (!q || q.indexOf('@') < 1) {
+    container.innerHTML = '<div class="alert alert-warning small text-center rounded-3">Sila masukkan <b>emel</b> yang digunakan semasa memohon.</div>';
+    return;
   }
+  container.innerHTML = '<div class="text-center text-muted small py-3">⏳ Mencari...</div>';
 
-  let today = new Date();
-  let year = today.getFullYear();
-  let month = String(today.getMonth() + 1).padStart(2, '0');
-  let day = String(today.getDate()).padStart(2, '0');
-  let todayStr = `${year}-${month}-${day}`;
-
-  let matches = [];
-  for (let i = 1; i < allBookings.length; i++) {
-    let row = allBookings[i];
-    let matchUser = (row[2] || '').toString().toLowerCase().includes(q) || (row[3] || '').toString().toLowerCase().includes(q);
-
-    if (matchUser) {
-      let tarikhBooking = (row[0] || '').toString().trim();
-      let status = (row[10] || '').toString().trim();
-
-      if (status === 'Approved' && tarikhBooking < todayStr) {
-        continue;
-      }
-
-      matches.push({ index: i, rowNum: i + 1, data: row });
+  callApi('semakTempahanUser', { email: q }).then(function(list) {
+    if (!Array.isArray(list) || list.length === 0) {
+      container.innerHTML = '<div class="alert alert-danger small text-center rounded-3">Tiada rekod tempahan dijumpai untuk emel ini.</div>';
+      hasilSemakan = [];
+      return;
     }
-  }
-
-  if (matches.length === 0) { 
-    container.innerHTML = '<div class="alert alert-danger small text-center rounded-3">Tiada rekod tempahan dijumpai.</div>'; 
-    return; 
-  }
-
-  matches.reverse().forEach(item => {
-    let row = item.data;
-    let statusBadge = row[10] === 'Approved' ? '<span class="badge bg-success px-3 py-1">DILULUSKAN</span>' : (row[10] === 'Rejected' ? '<span class="badge bg-danger px-3 py-1">DITOLAK</span>' : '<span class="badge bg-warning text-dark px-3 py-1">MENUNGGU KELULUSAN</span>');
-
-    let div = document.createElement('div');
-    div.className = "border rounded-3 p-3 mb-3 bg-light shadow-sm";
-    div.innerHTML = `
-      <div class="d-flex justify-content-between align-items-center mb-2">
-        <h6 class="fw-bold mb-0 text-primary">${row[1]}</h6>
-        ${statusBadge}
-      </div>
-      <div class="small mb-1"><b>Tarikh:</b> ${row[0]} | <b>Masa:</b> ${row[5]} - ${row[6]} (${row[7]})</div>
-      <div class="small mb-2"><b>Tujuan:</b> ${row[8]}</div>
-      ${row[10] === 'Rejected' && row[11] ? `<div class="p-2 bg-danger-subtle border border-danger text-danger rounded-3 small mb-3"><b>⚠️ Sebab Ditolak:</b> ${row[11]}</div>` : ''}
-      <div class="d-flex justify-content-end gap-2">
-        <button class="btn btn-sm btn-outline-danger" onclick="bukaModalBatalUser(${item.rowNum})">🗑️ Batal Tempahan</button>
-        <button class="btn btn-sm btn-primary fw-bold" onclick="cetakSlipUser(${item.index})">🖨️ Cetak Slip Tempahan</button>
-      </div>
-    `;
-    container.appendChild(div);
+    hasilSemakan = list.slice().reverse();
+    container.innerHTML = '';
+    hasilSemakan.forEach((row, idx) => {
+      let statusBadge = row[10] === 'Approved' ? '<span class="badge bg-success px-3 py-1">DILULUSKAN</span>' : (row[10] === 'Rejected' ? '<span class="badge bg-danger px-3 py-1">DITOLAK</span>' : '<span class="badge bg-warning text-dark px-3 py-1">MENUNGGU KELULUSAN</span>');
+      let boleh = (row[10] === 'Approved' || row[10] === 'Pending for approval');
+      let div = document.createElement('div');
+      div.className = "border rounded-3 p-3 mb-3 bg-light shadow-sm";
+      div.innerHTML = `
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h6 class="fw-bold mb-0 text-primary">${esc(row[1])}</h6>
+          ${statusBadge}
+        </div>
+        <div class="small mb-1"><b>Tarikh:</b> ${esc(row[0])} | <b>Masa:</b> ${esc(row[5])} - ${esc(row[6])} (${esc(row[7])})</div>
+        <div class="small mb-2"><b>Tujuan:</b> ${esc(row[8])}</div>
+        ${row[10] === 'Rejected' && row[11] ? `<div class="p-2 bg-danger-subtle border border-danger text-danger rounded-3 small mb-3"><b>⚠️ Sebab Ditolak:</b> ${esc(row[11])}</div>` : ''}
+        <div class="d-flex justify-content-end gap-2">
+          ${boleh ? `<button class="btn btn-sm btn-outline-danger" onclick="bukaModalBatalUser('${esc(row[12])}')">🗑️ Batal Tempahan</button>` : ''}
+          <button class="btn btn-sm btn-primary fw-bold" onclick="cetakSlipUser(${idx})">🖨️ Cetak Slip Tempahan</button>
+        </div>
+      `;
+      container.appendChild(div);
+    });
   });
 }
 
 function cetakSlipUser(index) {
-  let row = allBookings[index];
+  let row = hasilSemakan[index];
+  if (!row) return;
   let html = `
     <div style="font-family: 'Segoe UI', Arial, sans-serif; border: 2px solid #005fb8; padding: 25px; border-radius: 12px; background: #fff;">
       <div style="text-align: center; border-bottom: 2px solid #005fb8; padding-bottom: 15px; margin-bottom: 20px;">
@@ -1652,15 +1854,15 @@ function cetakSlipUser(index) {
         <p style="margin: 5px 0 0; font-size: 14px; color: #555;">SLIP PENGESAHAN TEMPAHAN MAKMAL KOMPUTER</p>
       </div>
       <table style="width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 20px;">
-        <tr><td style="padding: 8px; font-weight: bold; width: 35%;">Makmal Komputer:</td><td style="padding: 8px;">${row[1]}</td></tr>
-        <tr><td style="padding: 8px; font-weight: bold;">Tarikh Guna:</td><td style="padding: 8px;">${row[0]}</td></tr>
-        <tr><td style="padding: 8px; font-weight: bold;">Masa Penggunaan:</td><td style="padding: 8px;">${row[5]} - ${row[6]} (${row[7]})</td></tr>
-        <tr><td style="padding: 8px; font-weight: bold;">Nama Pemohon:</td><td style="padding: 8px;">${row[2]} (${row[4]||'-'})</td></tr>
-        <tr><td style="padding: 8px; font-weight: bold;">Emel Pemohon:</td><td style="padding: 8px;">${row[3]}</td></tr>
-        <tr><td style="padding: 8px; font-weight: bold;">Tujuan Penggunaan:</td><td style="padding: 8px;">${row[8]}</td></tr>
-        <tr><td style="padding: 8px; font-weight: bold;">Keperluan Bahan/Alat:</td><td style="padding: 8px;">${row[9]||'Tiada'}</td></tr>
-        <tr><td style="padding: 8px; font-weight: bold;">Status Kelulusan:</td><td style="padding: 8px; font-weight: bold; color: ${row[10]==='Approved'?'#2e7d32':'#c62828'}">${row[10].toUpperCase()}</td></tr>
-        ${row[10] === 'Rejected' && row[11] ? `<tr><td style="padding: 8px; font-weight: bold; color: #c62828;">Sebab Ditolak:</td><td style="padding: 8px; font-weight: bold; color: #c62828;">${row[11]}</td></tr>` : ''}
+        <tr><td style="padding: 8px; font-weight: bold; width: 35%;">Makmal Komputer:</td><td style="padding: 8px;">${esc(row[1])}</td></tr>
+        <tr><td style="padding: 8px; font-weight: bold;">Tarikh Guna:</td><td style="padding: 8px;">${esc(row[0])}</td></tr>
+        <tr><td style="padding: 8px; font-weight: bold;">Masa Penggunaan:</td><td style="padding: 8px;">${esc(row[5])} - ${esc(row[6])} (${esc(row[7])})</td></tr>
+        <tr><td style="padding: 8px; font-weight: bold;">Nama Pemohon:</td><td style="padding: 8px;">${esc(row[2])} (${esc(row[4]||'-')})</td></tr>
+        <tr><td style="padding: 8px; font-weight: bold;">Emel Pemohon:</td><td style="padding: 8px;">${esc(row[3])}</td></tr>
+        <tr><td style="padding: 8px; font-weight: bold;">Tujuan Penggunaan:</td><td style="padding: 8px;">${esc(row[8])}</td></tr>
+        <tr><td style="padding: 8px; font-weight: bold;">Keperluan Bahan/Alat:</td><td style="padding: 8px;">${esc(row[9]||'Tiada')}</td></tr>
+        <tr><td style="padding: 8px; font-weight: bold;">Status Kelulusan:</td><td style="padding: 8px; font-weight: bold; color: ${row[10]==='Approved'?'#2e7d32':'#c62828'}">${esc(String(row[10]).toUpperCase())}</td></tr>
+        ${row[10] === 'Rejected' && row[11] ? `<tr><td style="padding: 8px; font-weight: bold; color: #c62828;">Sebab Ditolak:</td><td style="padding: 8px; font-weight: bold; color: #c62828;">${esc(row[11])}</td></tr>` : ''}
       </table>
       <div style="border-top: 1px dashed #ccc; padding-top: 15px; font-size: 11px; color: #777; text-align: center;">Slip ini dijana secara automatik oleh Sistem Tempahan Makmal Komputer SMK Lundu.</div>
     </div>
@@ -1669,21 +1871,21 @@ function cetakSlipUser(index) {
   new bootstrap.Modal(document.getElementById('modalSlip')).show();
 }
 
-function bukaModalBatalUser(rowNum) {
-  document.getElementById('batalRowNum').value = rowNum;
+function bukaModalBatalUser(id) {
+  document.getElementById('batalRowNum').value = id;
   document.getElementById('batalEmailInput').value = '';
   new bootstrap.Modal(document.getElementById('modalBatalUser')).show();
 }
 
 function sahkanPembatalanUser() {
-  let rowNum = document.getElementById('batalRowNum').value;
+  let id = document.getElementById('batalRowNum').value;
   let email = document.getElementById('batalEmailInput').value;
   if (!email) { 
     showNotification("Amaran", "Sila masukkan emel anda!", "warning"); 
     return; 
   }
-  callApi('deleteBookingUser', { rowNum: rowNum, email: email }).then(function(res) {
-    if (!res.includes("RALAT")) {
+  callApi('batalTempahanUser', { id: id, email: email }).then(function(res) {
+    if (!String(res).includes("RALAT")) {
       bootstrap.Modal.getInstance(document.getElementById('modalBatalUser')).hide();
       fetchData(); 
       prosesSemakUser();
@@ -1704,7 +1906,7 @@ function buildAdminTable(data) {
 
   for (let i = data.length - 1; i > 0; i--) {
     let row = data[i];
-    let rowNum = i + 1;
+    let rowId = row[12] || '';
     let tarikh = row[0] || '';
     let status = row[10];
     let isBlocked = row[8] && row[8].includes("SEKATAN:");
@@ -1727,17 +1929,18 @@ function buildAdminTable(data) {
     if (filterSearch && !((row[1] + " " + row[2] + " " + row[3] + " " + row[8]).toLowerCase().includes(filterSearch))) continue;
 
     let statusBadge = status === 'Approved' ? (isBlocked ? '<span class="badge bg-secondary">Blocked</span>' : '<span class="badge bg-success">Approved</span>') : (status === 'Rejected' ? '<span class="badge bg-danger">Rejected</span>' : '<span class="badge bg-warning text-dark">Pending</span>');
-    let actionButtons = isBlocked ? `<button class="btn btn-sm btn-outline-danger py-1 px-3" onclick="handleUnblock(${rowNum})">🗑️ Unblock</button>` : 
-      (status === 'Pending for approval' ? `<button class="btn btn-sm btn-success py-1 px-2 mb-1" onclick="changeStatus(${rowNum}, 'Approved')">✔ Lulus</button> <button class="btn btn-sm btn-danger py-1 px-2 mb-1" onclick="bukaModalTolak(${rowNum})">✖ Tolak</button>` : `<button class="btn btn-sm btn-outline-secondary py-1 px-2 mb-1" onclick="changeStatus(${rowNum}, '${status}')">📩 Emel Semula</button> `) + 
-      `<button class="btn btn-sm btn-warning py-1 px-2 mb-1" onclick="bukaModalEdit(${rowNum}, ${i})">✏️ Edit</button> <button class="btn btn-sm btn-dark py-1 px-2 mb-1" onclick="handleAdminDelete(${rowNum})">🗑️ Padam</button>`;
+    let eid = esc(rowId);
+    let actionButtons = isBlocked ? `<button class="btn btn-sm btn-outline-danger py-1 px-3" onclick="handleUnblock('${eid}')">🗑️ Unblock</button>` : 
+      (status === 'Pending for approval' ? `<button class="btn btn-sm btn-success py-1 px-2 mb-1" onclick="changeStatus('${eid}', 'Approved')">✔ Lulus</button> <button class="btn btn-sm btn-danger py-1 px-2 mb-1" onclick="bukaModalTolak('${eid}')">✖ Tolak</button>` : `<button class="btn btn-sm btn-outline-secondary py-1 px-2 mb-1" onclick="changeStatus('${eid}', '${esc(status)}')">📩 Emel Semula</button> `) + 
+      `<button class="btn btn-sm btn-warning py-1 px-2 mb-1" onclick="bukaModalEdit('${eid}')">✏️ Edit</button> <button class="btn btn-sm btn-dark py-1 px-2 mb-1" onclick="handleAdminDelete('${eid}')">🗑️ Padam</button>`;
 
     let tr = document.createElement('tr');
     tr.innerHTML = `
-      <td><b>${row[0]}</b></td>
-      <td>${row[1]}</td>
-      <td><b>${row[2]}</b><br><small class="text-muted">${row[3]}</small><br><small>(${row[4]||'-'})</small></td>
-      <td>${row[5]}-${row[6]}<br><small>(${row[7]})</small></td>
-      <td>${row[8]}<br><small class="text-primary">Keperluan: ${row[9]||'Tiada'}</small>${row[11] ? `<br><small class="text-danger fw-bold">Sebab Ditolak: ${row[11]}</small>` : ''}</td>
+      <td><b>${esc(row[0])}</b></td>
+      <td>${esc(row[1])}</td>
+      <td><b>${esc(row[2])}</b><br><small class="text-muted">${esc(row[3])}</small><br><small>(${esc(row[4]||'-')})</small></td>
+      <td>${esc(row[5])}-${esc(row[6])}<br><small>(${esc(row[7])})</small></td>
+      <td>${esc(row[8])}<br><small class="text-primary">Keperluan: ${esc(row[9]||'Tiada')}</small>${row[11] ? `<br><small class="text-danger fw-bold">Sebab Ditolak: ${esc(row[11])}</small>` : ''}</td>
       <td>${statusBadge}</td>
       <td class="text-center">${actionButtons}</td>
     `;
@@ -1745,56 +1948,57 @@ function buildAdminTable(data) {
   }
 }
 
-function bukaModalTolak(rowNum) {
-  document.getElementById('tolakRowNum').value = rowNum;
+function bukaModalTolak(id) {
+  document.getElementById('tolakRowNum').value = id;
   document.getElementById('tolakCatatanInput').value = '';
   new bootstrap.Modal(document.getElementById('modalTolakAdmin')).show();
 }
 
 function sahkanPenolakanAdmin() {
-  let rowNum = document.getElementById('tolakRowNum').value;
+  let id = document.getElementById('tolakRowNum').value;
   let catatan = document.getElementById('tolakCatatanInput').value;
   if (!catatan) { 
     showNotification("Amaran", "Sila masukkan sebab/catatan penolakan!", "warning"); 
     return; 
   }
-  callApi('updateBookingStatus', { rowNum: rowNum, newStatus: 'Rejected', extraMsg: '', notePenolakan: catatan }).then(function(res) {
+  callApi('updateBookingStatus', { id: id, newStatus: 'Rejected', extraMsg: '', notePenolakan: catatan }).then(function(res) {
     bootstrap.Modal.getInstance(document.getElementById('modalTolakAdmin')).hide();
     fetchData();
     showNotification("Status Dikemas Kini", res, "danger");
   });
 }
 
-function changeStatus(rowNum, newStatus) {
+function changeStatus(id, newStatus) {
   showConfirm("Pengesahan Status", `Adakah anda pasti untuk menukar status rekod ini kepada '${newStatus}'?`, function() {
-    callApi('updateBookingStatus', { rowNum: rowNum, newStatus: newStatus, extraMsg: '', notePenolakan: '' }).then(function(res) {
+    callApi('updateBookingStatus', { id: id, newStatus: newStatus, extraMsg: '', notePenolakan: '' }).then(function(res) {
       fetchData();
       showNotification("Status Dikemas Kini", res, "success");
     });
   });
 }
 
-function handleAdminDelete(rowNum) {
+function handleAdminDelete(id) {
   showConfirm("Padam Rekod", "Adakah anda pasti untuk memadam rekod ini secara kekal?", function() {
-    callApi('deleteBooking', { rowNum: rowNum }).then(function(res) {
+    callApi('deleteBooking', { id: id }).then(function(res) {
       fetchData();
       showNotification("Padam Rekod", res, "success");
     });
   });
 }
 
-function handleUnblock(rowNum) {
+function handleUnblock(id) {
   showConfirm("Buka Sekatan", "Adakah anda pasti untuk membuka semula slot yang diseat ini?", function() {
-    callApi('unblockSlot', { rowNum: rowNum }).then(function(res) {
+    callApi('unblockSlot', { id: id }).then(function(res) {
       fetchData();
       showNotification("Buka Sekatan", res, "success");
     });
   });
 }
 
-function bukaModalEdit(rowNum, index) {
-  let row = allBookings[index];
-  document.getElementById('editRowNum').value = rowNum;
+function bukaModalEdit(id) {
+  let row = allBookings.filter((r, i) => i > 0 && r[12] === id)[0];
+  if (!row) { showNotification('Ralat', 'RALAT: Rekod tidak dijumpai. Sila muat semula halaman.', 'danger'); return; }
+  document.getElementById('editRowNum').value = id;
   document.getElementById('editTarikh').value = row[0];
   document.getElementById('editMakmal').value = row[1];
   document.getElementById('editNama').value = row[2];
@@ -1809,7 +2013,7 @@ function bukaModalEdit(rowNum, index) {
 
 function simpanEditData() {
   let data = {
-    rowNum: document.getElementById('editRowNum').value,
+    id: document.getElementById('editRowNum').value,
     tarikh: document.getElementById('editTarikh').value,
     makmal: document.getElementById('editMakmal').value,
     nama: document.getElementById('editNama').value,
@@ -1898,7 +2102,7 @@ function loadAdminList() {
   callApi('getAdminList').then(function(list) {
     let container = document.getElementById('adminListContainer');
     container.innerHTML = '';
-    if (!list || list.length === 0) {
+    if (!Array.isArray(list) || list.length === 0) {
       container.innerHTML = '<div class="text-muted small text-center py-2">Tiada penerima emel notifikasi.</div>';
       return;
     }
@@ -1925,7 +2129,7 @@ function muatTetapanAdminUI() {
   callApi('dapatkanTetapanAdmin').then(function(data) {
     document.getElementById('tetapanAdminNama').value = data.nama || '';
     document.getElementById('tetapanAdminEmel').value = data.emel || '';
-    document.getElementById('tetapanAdminPass').value = data.password || '';
+    document.getElementById('tetapanAdminPass').value = '';
   });
 }
 
@@ -1936,8 +2140,11 @@ function simpanProfilAdmin() {
     password: document.getElementById('tetapanAdminPass').value
   };
   callApi('simpanTetapanAdmin', data).then(function(res) {
+    const gagal = String(res).includes('RALAT');
+    document.getElementById('msgTetapanAdmin').className = 'small mt-2 text-center fw-bold ' + (gagal ? 'text-danger' : 'text-success');
+    if (!gagal) document.getElementById('tetapanAdminPass').value = '';
     document.getElementById('msgTetapanAdmin').innerText = res;
-    setTimeout(() => { document.getElementById('msgTetapanAdmin').innerText = ''; }, 3000);
+    setTimeout(() => { document.getElementById('msgTetapanAdmin').innerText = ''; }, 5000);
   });
 }
 
@@ -2024,6 +2231,42 @@ function esc(s) {
   });
 }
 
+let tpPeranan = '', tpWajib = false;
+
+function bukaTukarPass(peranan, wajib) {
+  tpPeranan = peranan;
+  tpWajib = !!wajib;
+  ['tpLama', 'tpBaru', 'tpBaru2'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('tpMsg').innerText = '';
+  document.getElementById('tpWajib').classList.toggle('d-none', !tpWajib);
+  document.getElementById('tpBatal').innerText = tpWajib ? 'Log Keluar' : 'Batal';
+  setTimeout(function() { bootstrap.Modal.getOrCreateInstance(document.getElementById('modalTukarPass')).show(); }, 400);
+}
+
+function batalTukarPass() {
+  const m = bootstrap.Modal.getInstance(document.getElementById('modalTukarPass'));
+  if (m) m.hide();
+  if (tpWajib) { if (tpPeranan === 'admin') logKeluarAdmin(); else logKeluarPengetua(); }
+}
+
+function simpanTukarPass() {
+  const lama = document.getElementById('tpLama').value;
+  const baru = document.getElementById('tpBaru').value;
+  const baru2 = document.getElementById('tpBaru2').value;
+  const msg = document.getElementById('tpMsg');
+  if (!lama || !baru) { msg.innerText = 'Sila isi semua ruangan.'; return; }
+  if (baru.length < 8) { msg.innerText = 'Kata laluan baharu mesti sekurang-kurangnya 8 aksara.'; return; }
+  if (baru !== baru2) { msg.innerText = 'Pengesahan kata laluan tidak sepadan.'; return; }
+  msg.innerText = '⏳ Menyimpan...';
+  const token = tpPeranan === 'admin' ? adminToken : pengetuaToken;
+  callApi('tukarKataLaluan', { lama: lama, baru: baru }, token).then(function(res) {
+    if (String(res).includes('RALAT')) { msg.innerText = String(res).replace('RALAT: ', ''); return; }
+    tpWajib = false;
+    bootstrap.Modal.getInstance(document.getElementById('modalTukarPass')).hide();
+    showNotification('Kata Laluan', String(res), 'success');
+  });
+}
+
 function hariIniStr() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -2040,12 +2283,20 @@ function notif(title, res) {
   showNotification(title, s, type);
 }
 
-function sesiAdminTamat() {
-  if (!isAdminLoggedIn) return;
-  isAdminLoggedIn = false;
-  adminToken = '';
+function sesiTamat(action) {
+  const untukPengetua = PENGETUA_ACTIONS.indexOf(action) !== -1 || (action === 'adminGetBookings' && !isAdminLoggedIn);
+  if (untukPengetua) {
+    if (!isPengetuaLoggedIn) return;
+    isPengetuaLoggedIn = false;
+    pengetuaToken = '';
+  } else {
+    if (!isAdminLoggedIn) return;
+    isAdminLoggedIn = false;
+    adminToken = '';
+  }
   paparTab('form');
-  showNotification('Sesi Tamat', 'Sesi Admin telah tamat. Sila log masuk semula.', 'warning');
+  fetchData();
+  showNotification('Sesi Tamat', 'Sesi telah tamat. Sila log masuk semula.', 'warning');
 }
 
 // Senarai blok jadual tetap yang berkuat kuasa (selepas ditolak pengecualian)
@@ -2542,6 +2793,261 @@ function padamPengumumanUI(id) {
   });
 }
 
+// ==========================================================
+// FASA 4 : PERMOHONAN JADUAL (GURU), PENILAIAN, PANEL ADMIN
+// ==========================================================
+function isiPilihanJadualReq() {
+  const sel = document.getElementById('jrJadual');
+  if (!sel) return;
+  const cur = sel.value, h = hariIniStr();
+  const aktif = jadualTetap.filter(j => j.aktif !== 'Tidak' && !(j.hingga && j.hingga < h))
+    .sort((a, b) => a.guru.localeCompare(b.guru) || a.hari.localeCompare(b.hari) || a.jamMula.localeCompare(b.jamMula));
+  sel.innerHTML = '<option value="">-- Pilih jadual anda --</option>' + aktif.map(j =>
+    `<option value="${esc(j.id)}">${esc(j.guru)} · ${esc(j.hari)} ${esc(j.jamMula)}-${esc(j.jamTamat)} · ${esc(j.makmal.replace('Makmal Komputer ', 'MK'))} · ${esc(j.kelas)}</option>`).join('');
+  if (cur && Array.from(sel.options).some(o => o.value === cur)) sel.value = cur;
+}
+
+function jrTukarJenis() {
+  const j = document.getElementById('jrJenis').value;
+  const perluJadual = j !== 'Tambah', perluTarikh = (j === 'Lepas Slot' || j === 'Tamat'), perluBaru = (j === 'Tukar' || j === 'Tambah');
+  document.getElementById('jrBlokJadual').classList.toggle('d-none', !perluJadual);
+  document.getElementById('jrBlokTarikh').classList.toggle('d-none', !perluTarikh);
+  document.getElementById('jrBlokBaru').classList.toggle('d-none', !perluBaru);
+  document.getElementById('jrLabelTarikh').innerText = j === 'Tamat'
+    ? 'Slot disekat sehingga (dan termasuk) tarikh'
+    : 'Tarikh slot yang dilepaskan (mesti hari yang sama dengan jadual)';
+  document.getElementById('jrJadual').required = perluJadual;
+  document.getElementById('jrTarikhSlot').required = perluTarikh;
+  ['jrMula', 'jrTamat', 'jrBerkuat'].forEach(id => document.getElementById(id).required = perluBaru);
+  document.getElementById('jrKelas').required = (j === 'Tambah');
+}
+
+function handleJadualReq(e) {
+  e.preventDefault();
+  const btn = document.getElementById('jrSubmitBtn');
+  btn.disabled = true;
+  btn.innerText = '⏳ Menghantar...';
+  const d = {
+    nama: document.getElementById('jrNama').value,
+    emel: document.getElementById('jrEmel').value,
+    jenis: document.getElementById('jrJenis').value,
+    idJadual: document.getElementById('jrJadual').value,
+    tarikhSlot: document.getElementById('jrTarikhSlot').value,
+    makmal: document.getElementById('jrMakmal').value,
+    hari: document.getElementById('jrHari').value,
+    jamMula: document.getElementById('jrMula').value,
+    jamTamat: document.getElementById('jrTamat').value,
+    kelas: document.getElementById('jrKelas').value,
+    berkuat: document.getElementById('jrBerkuat').value,
+    sebab: document.getElementById('jrSebab').value,
+    website: document.getElementById('jrWebsite').value
+  };
+  callApi('submitPermohonanJadual', d).then(function(res) {
+    btn.disabled = false;
+    btn.innerText = 'Hantar Permohonan';
+    notif('Permohonan Jadual', res);
+    if (!String(res).includes('RALAT')) {
+      document.getElementById('jrForm').reset();
+      document.getElementById('jrCariEmel').value = d.emel;
+      jrTukarJenis();
+      semakJadualReq();
+    }
+  });
+}
+
+function semakJadualReq() {
+  const emel = document.getElementById('jrCariEmel').value.trim();
+  const el = document.getElementById('jrHasil');
+  if (!emel) { el.innerHTML = '<div class="alert alert-warning small">Sila masukkan emel anda.</div>'; return; }
+  el.innerHTML = '<div class="text-center text-muted small py-3">⏳ Mencari...</div>';
+  callApi('semakPermohonanJadual', { email: emel }).then(function(list) {
+    if (!Array.isArray(list) || !list.length) {
+      el.innerHTML = '<div class="alert alert-secondary small text-center">Tiada permohonan untuk emel ini.</div>';
+      return;
+    }
+    const warna = { Baru: 'bg-warning text-dark', Diproses: 'bg-info text-dark', Lulus: 'bg-success', Ditolak: 'bg-danger' };
+    el.innerHTML = list.map(r => `
+      <div class="ticket-card">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <b class="small">${esc(r.id)} · ${esc(r.jenis)}</b>
+          <span class="badge ${warna[r.status] || 'bg-secondary'}">${esc(r.status === 'Baru' ? 'Menunggu' : r.status)}</span>
+        </div>
+        <div class="small">${esc(r.ringkasan)}</div>
+        <div class="text-muted" style="font-size:.72rem;">${esc(r.tarikh)} · Sebab: ${esc(r.sebab)}</div>
+        ${r.catatan ? `<div class="ticket-reply"><b>Catatan Admin:</b> ${esc(r.catatan)}</div>` : ''}
+      </div>`).join('');
+  });
+}
+
+// ---------------- ADMIN: PERMOHONAN JADUAL ----------------
+let adminPJ = [];
+
+function loadPermohonanJadualAdmin() {
+  callApi('adminGetPermohonanJadual').then(function(list) {
+    adminPJ = Array.isArray(list) ? list : [];
+    renderPJAdmin();
+  });
+}
+
+function renderPJAdmin() {
+  const tbody = document.getElementById('pjAdminBody');
+  if (!tbody) return;
+  const baru = adminPJ.filter(r => r.status === 'Baru').length;
+  const badge = document.getElementById('badgePj');
+  badge.innerText = baru;
+  badge.classList.toggle('d-none', baru === 0);
+  const f = document.getElementById('pjFilter').value;
+  const senarai = adminPJ.filter(r => !f || r.status === f);
+  if (!senarai.length) {
+    tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-3">Tiada permohonan.</td></tr>';
+    return;
+  }
+  const warna = { Baru: 'bg-warning text-dark', Diproses: 'bg-info text-dark', Lulus: 'bg-success', Ditolak: 'bg-danger' };
+  const semakan = { 'Sepadan': '<span class="badge bg-success">Emel sepadan</span>', 'Tiada emel berdaftar': '<span class="badge bg-secondary">Emel tidak disahkan</span>', 'Jadual baharu': '' };
+  tbody.innerHTML = senarai.map(r => `
+    <tr>
+      <td>${esc(r.tarikh)}</td>
+      <td><b>${esc(r.nama)}</b><br><span class="text-muted">${esc(r.emel)}</span><br>${semakan[r.semakan] || ''}</td>
+      <td style="min-width:260px;"><b>${esc(r.jenis)}</b><br>${esc(r.ringkasan)}<br><span class="text-muted">Sebab: ${esc(r.sebab)}</span>${r.catatan ? `<br><span class="text-danger">Catatan: ${esc(r.catatan)}</span>` : ''}</td>
+      <td><span class="badge ${warna[r.status] || 'bg-secondary'}">${esc(r.status)}</span></td>
+      <td class="text-center">${r.status === 'Baru' ? `<button class="btn btn-sm btn-primary fw-bold" onclick="bukaModalPJ('${esc(r.id)}')">Semak</button>` : ''}</td>
+    </tr>`).join('');
+}
+
+function bukaModalPJ(id) {
+  const r = adminPJ.filter(x => x.id === id)[0];
+  if (!r) return;
+  document.getElementById('pjId').value = id;
+  document.getElementById('pjInfo').innerText = `${r.id} · ${r.jenis}\n${r.nama} (${r.emel})\n\n${r.ringkasan}\n\nSebab: ${r.sebab}`;
+  document.getElementById('pjCatatan').value = '';
+  new bootstrap.Modal(document.getElementById('modalPJ')).show();
+}
+
+function keputusanPJ(keputusan) {
+  const catatan = document.getElementById('pjCatatan').value.trim();
+  if (keputusan === 'Tolak' && !catatan) { showNotification('Amaran', 'Sila nyatakan sebab penolakan.', 'warning'); return; }
+  callApi('keputusanPermohonanJadual', { id: document.getElementById('pjId').value, keputusan: keputusan, catatan: catatan }).then(function(res) {
+    notif('Permohonan Jadual', res);
+    if (!String(res).includes('RALAT')) {
+      bootstrap.Modal.getInstance(document.getElementById('modalPJ')).hide();
+    }
+    loadPermohonanJadualAdmin();
+    loadJadualAdmin();
+    fetchData();
+  });
+}
+
+// ---------------- PENILAIAN SELEPAS GUNA ----------------
+let nlId = '', nlTok = '', nlRating = 0;
+
+function semakHashNilai() {
+  const m = (location.hash || '').match(/^#nilai=([^.&]+)\.([0-9a-f]{32})$/i);
+  if (!m) return;
+  nlId = decodeURIComponent(m[1]);
+  nlTok = m[2];
+  // set semula borang (pautan baharu boleh dibuka tanpa memuat semula halaman)
+  nlRating = 0;
+  pilihBintang(0);
+  document.getElementById('nlBintangTeks').innerText = 'Sila pilih 1 (kurang memuaskan) hingga 5 (cemerlang)';
+  document.getElementById('nlMasalahTidak').checked = true;
+  document.getElementById('nlButiran').value = '';
+  nlToggleMasalah();
+  document.getElementById('nlBorang').classList.add('d-none');
+  document.getElementById('nlSelesai').classList.add('d-none');
+  document.getElementById('nlInfo').className = 'small text-center text-muted mb-3';
+  document.getElementById('nlInfo').innerText = '⏳ Memuatkan...';
+  paparTab('nilai');
+  callApi('getPenilaian', { id: nlId, t: nlTok }).then(function(res) {
+    const info = document.getElementById('nlInfo');
+    if (typeof res === 'string') { info.innerText = res.replace('RALAT: ', ''); info.className = 'small text-center text-danger fw-bold mb-3'; return; }
+    info.className = 'small text-center mb-3';
+    info.innerHTML = `${esc(res.nama)}, bagaimana pengalaman anda menggunakan <b>${esc(res.makmal)}</b> pada <b>${esc(res.tarikh)}</b> (${esc(res.jamMula)} - ${esc(res.jamTamat)})?`;
+    if (res.sudah) { nlSelesai('Anda telah menghantar penilaian untuk tempahan ini. Terima kasih!'); return; }
+    if (res.belum) { info.innerText = 'Penilaian dibuka selepas tarikh penggunaan.'; return; }
+    document.getElementById('nlBorang').classList.remove('d-none');
+  });
+}
+
+function pilihBintang(n) {
+  nlRating = n;
+  document.querySelectorAll('#nlBintang button').forEach(b => {
+    const aktif = parseInt(b.dataset.n, 10) <= n;
+    b.classList.toggle('btn-warning', aktif);
+    b.classList.toggle('btn-outline-warning', !aktif);
+  });
+  if (n) document.getElementById('nlBintangTeks').innerText = ['', 'Kurang memuaskan', 'Sederhana', 'Memuaskan', 'Baik', 'Cemerlang'][n];
+}
+
+function nlToggleMasalah() {
+  const ya = document.getElementById('nlMasalahYa').checked;
+  document.getElementById('nlButiranLabel').innerText = ya ? 'Nyatakan masalah / kerosakan (cth: PC no. 12 tidak boleh dihidupkan)' : 'Komen (pilihan)';
+}
+
+function nlSelesai(mesej) {
+  document.getElementById('nlBorang').classList.add('d-none');
+  const el = document.getElementById('nlSelesai');
+  el.classList.remove('d-none');
+  el.innerText = mesej;
+}
+
+function hantarNilai() {
+  if (!nlRating) { showNotification('Amaran', 'Sila pilih penilaian bintang 1 hingga 5.', 'warning'); return; }
+  const ya = document.getElementById('nlMasalahYa').checked;
+  const butiran = document.getElementById('nlButiran').value.trim();
+  if (ya && !butiran) { showNotification('Amaran', 'Sila nyatakan masalah yang dihadapi.', 'warning'); return; }
+  const btn = document.getElementById('nlHantarBtn');
+  btn.disabled = true;
+  callApi('submitPenilaian', { id: nlId, t: nlTok, rating: nlRating, masalah: ya ? 'Ya' : 'Tidak', butiran: butiran }).then(function(res) {
+    btn.disabled = false;
+    if (String(res).includes('RALAT')) { showNotification('Ralat', String(res), 'danger'); return; }
+    nlSelesai(String(res).replace('✅ ', ''));
+    history.replaceState(null, '', location.pathname + location.search);
+  });
+}
+
+// ---------------- ADMIN: PENILAIAN ----------------
+function loadPenilaianAdmin() {
+  callApi('adminGetPenilaian').then(function(r) {
+    if (!r || typeof r !== 'object' || Array.isArray(r)) return;
+    document.getElementById('pnDihantar').innerText = r.dihantar;
+    document.getElementById('pnDinilai').innerText = r.dinilai;
+    document.getElementById('pnPurata').innerText = r.dinilai ? r.purata : '-';
+    document.getElementById('pnMasalah').innerText = r.masalah;
+    document.getElementById('pnAktif').checked = !!r.aktif;
+    document.getElementById('pnInfoUrl').innerText = r.aktif && r.urlLaman ? 'Pautan penilaian menunjuk ke: ' + r.urlLaman : 'Penilaian automatik tidak aktif.';
+    const tbody = document.getElementById('pnBody');
+    if (!r.senarai || !r.senarai.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-3">Belum ada penilaian.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = r.senarai.map(x => `
+      <tr>
+        <td>${esc(x.tarikhGuna)}</td>
+        <td>${esc(x.nama)}<br><span class="text-muted">${esc(x.emel)}</span></td>
+        <td>${esc(x.makmal)}</td>
+        <td class="text-warning text-nowrap">${'★'.repeat(x.rating)}<span class="text-muted">${'★'.repeat(5 - x.rating)}</span></td>
+        <td>${x.masalah === 'Ya' ? `<span class="badge bg-danger">Masalah</span> ${esc(x.tiket)}<br>` : ''}${esc(x.butiran)}</td>
+      </tr>`).join('');
+  });
+}
+
+function togglePenilaianUI(on) {
+  const url = location.href.split('#')[0].split('?')[0];
+  callApi('togglePenilaianAuto', { aktif: on, urlLaman: url }).then(function(res) {
+    notif('Penilaian Automatik', res);
+    loadPenilaianAdmin();
+  });
+}
+
+function hantarPenilaianUI() {
+  showConfirm('Hantar Emel Penilaian', 'Emel penilaian akan dihantar sekarang kepada pengguna yang tempahan lulusnya telah digunakan dalam 3 hari lepas (yang belum menerimanya). Teruskan?', function() {
+    callApi('hantarPenilaianSekarang').then(function(res) {
+      notif('Penilaian Automatik', res);
+      loadPenilaianAdmin();
+    });
+  });
+}
+
 function janaJadualLaporanAdmin() {
   let selYear = document.getElementById('reportTahun').value;
   let selMonth = document.getElementById('reportBulan').value;
@@ -2701,6 +3207,7 @@ function hantarPengesahanPengetua() {
 
 function loadRekodPengesahanPengetua() {
   callApi('dapatkanRekodPengesahanPengetua').then(function(list) {
+    if (!Array.isArray(list)) list = [];
     globalRekodPengetua = list;
     let tbody = document.getElementById('tableRekodPengesahanPengetua');
     tbody.innerHTML = '';
@@ -2713,9 +3220,9 @@ function loadRekodPengesahanPengetua() {
     list.reverse().forEach((item, idx) => {
       let tr = document.createElement('tr');
       tr.innerHTML = `
-        <td><b>${item.timestamp}</b><br><small class="text-primary">${item.bulanTahun}</small></td>
-        <td><b>${item.nama}</b><br><small class="text-muted">${item.jawatan}</small></td>
-        <td>${item.catatan}</td>
+        <td><b>${esc(item.timestamp)}</b><br><small class="text-primary">${esc(item.bulanTahun)}</small></td>
+        <td><b>${esc(item.nama)}</b><br><small class="text-muted">${esc(item.jawatan)}</small></td>
+        <td>${esc(item.catatan)}</td>
         <td class="text-center"><button class="btn btn-sm btn-primary fw-bold" onclick="cetakLaporanPengetua(${idx})">🖨️ Cetak Laporan</button></td>
         <td class="text-center"><button class="btn btn-sm btn-outline-danger" onclick="padamPengesahanPengetua('${item.timestamp}')">🗑️ Padam</button></td>
       `;
